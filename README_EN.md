@@ -169,6 +169,8 @@ Both optional mods ship together inside **`a7c-open-plugin-v1.0-optional-mods.zi
 
 ## 📁 Repository Layout
 
+Still using `v0.4.0` or `v0.5.1`? [Build English or Korean menus for those versions](experimental/mod_locales_fw200/README.md). Keep these older modules separate from the `v1.0` packages.
+
 ```text
 .
 ├── README.md                              # Chinese homepage (default)
