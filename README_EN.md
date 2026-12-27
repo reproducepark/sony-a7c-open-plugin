@@ -91,7 +91,7 @@ This is an open-source, SD-card auto-loading plugin suite built exclusively for 
 | `OpenGate32.mod` | **MIT** · `OpenGate 3:2` (`6.9 KiB`) | **OpenGate 3:2** (`@jbera123`; 4K 24p NTSC 4000-line readout + 3:2 preview + SAR 27:32 + `tkhd` 3840×2560, pure RAM) | **Optional** (`optional-mods.zip`, w/ `README_OpenGate32.md`) |
 | `SoftSkinMenu.mod` | PR #5 · `Soft Skin Menu` (`288 B`) | Unlocks hidden stock Soft Skin Effect menu at Camera Settings 1 (14/14) for still JPEGs (set back to Off before removing) | **Optional** (`optional-mods.zip`, not bundled by default) |
 | [`NativeT.mod`](experimental/remote_transfer_fw200/README.md) | Community experiment (`16,864 B`) | Read SD files while controlling the camera over USB with a Remote Transfer capable app | **Standalone**, starts OFF |
-| [`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md) | Community experiment (`13,540 B`) | Swipe through photos, change the playback display (DISP), select thumbnails and pinch to zoom | **Standalone**, starts OFF |
+| [`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md) | Community experiment (`14,196 B`) | Swipe through photos, change the playback display (DISP), select thumbnails and pinch to zoom | **Separate download**, starts OFF |
 
 ### 0. `v1.0` Full-Stack Stability Overhaul & Stage 3 Plugins
 - **New `RearLcd60fps.mod` (`背屏 60fps`, v2.2) — True 60 fps Standby Rear LCD Live-View**:
@@ -202,6 +202,7 @@ Both optional mods ship together inside **`a7c-open-plugin-v1.1.0-optional-mods.
 - **[Gallery Touch](experimental/gallery_touch_fw200/README.md)** supports only the original α7C (ILCE-7C) running firmware `2.00`. Swipe left for the next photo or right for the previous one. Swipe up to change the information on screen (DISP) or down to open the image index.
   - In the 9- or 25-image index, tap a thumbnail to select it. Tap the selected thumbnail to open it. On an enlarged photo, spread two fingers to zoom in or pinch to zoom out.
   - If you already use SD boot, turn off the camera and copy only [`GalleryTouch.mod`](experimental/gallery_touch_fw200/GalleryTouch.mod) to `SD:/mods/`. After a cold start, set **Setup → Touch Operation → On**, then **Mods → Gallery Touch → Mod Status → ON**. **Pinch speed** defaults to **Smooth**.
+  - If gestures do not respond after startup, open and close **MENU** once. To start at a lower zoom level, choose **Playback → Enlarge Initial Mag. → Previous Mag.** and zoom out before exiting the enlarged view. See the [zoom guide](experimental/gallery_touch_fw200/README.md#initial-zoom).
 
 - **[Remote T (USB)](experimental/remote_transfer_fw200/README.md)** for the original α7C FW `2.00` lets a compatible Sony Camera Remote SDK app read card files and control the camera in one USB session. The app must request `CrSdkControlMode_RemoteTransfer`.
   - Back up the card first. Copy only [`NativeT.mod`](experimental/remote_transfer_fw200/NativeT.mod) to `SD:/mods/`. It starts **OFF** and saves changes to its own file. Disconnect USB before toggling. Wait for card activity to finish before powering down.

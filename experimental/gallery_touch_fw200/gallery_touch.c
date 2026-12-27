@@ -82,7 +82,7 @@ struct gesture {
     uint32_t context, click_view, click_key, released_ms;
     struct contacts pair;
     struct drag drag;
-    uint32_t wb_at_press;
+    uint32_t status_at_press;
 };
 _Static_assert(__builtin_offsetof(struct gesture, pinch_speed) == 12 &&
                sizeof(struct gesture) == 432, "SMNU configuration offset and BSS size");
@@ -100,30 +100,36 @@ static inline int pointer(uint32_t addr) {
     return addr >= 0x10000u && addr < 0xc0000000u && !(addr & 3u);
 }
 
-/* The 2.00 status word includes getWBExistenceStatus (bit 10) even
- * on a single photo. Keep this independent of the foreground screen,
- * but cancel a contact if the bit changes. Only the widget thread owns
- * the snapshot. Both raw and mouse paths must use the same mask. */
-#define GT_WB_BIT 0x400u
+/* getWBExistenceStatus and getMovieModeStatus can remain set during
+ * still playback. Snapshot both on the widget thread so a mode change
+ * invalidates the contact. The worker must use the same screen filter. */
+#define GT_MOVIE_MODE_BIT 0x800u
+#define GT_CONTEXT_BITS (0x400u | GT_MOVIE_MODE_BIT)
 
 static inline void begin_status(void) {
-    __smod_bss.wb_at_press = word(gt_view + GT_PB_FLAGS) & GT_WB_BIT;
+    __smod_bss.status_at_press = word(gt_view + GT_PB_FLAGS) & GT_CONTEXT_BITS;
 }
 
 static inline uint32_t foreground_flags(uint32_t status) {
-    return status & ~(0x20000u | GT_WB_BIT);
+    return status & ~(0x20000u | GT_CONTEXT_BITS);
+}
+
+static inline int playback_flags(uint32_t flags) {
+    return flags == 0x10010u || flags == 0x10030u || flags == 0x10090u;
 }
 
 /* Check the foreground flags and both layers of the playback view stack.
  * The single view stays live under MENU and is suspended under the index and zoom. */
 static uint32_t playback(void) {
     uint32_t status = word(gt_view + GT_PB_FLAGS);
-    if ((status & GT_WB_BIT) != __smod_bss.wb_at_press)
+    if ((status & GT_CONTEXT_BITS) != __smod_bss.status_at_press)
         return 0;
     uint32_t flags = foreground_flags(status);
     uint32_t movie = byte(gt_view + GT_MOVIE_FLAG);
-    if ((flags != 0x10010u && flags != 0x10030u && flags != 0x10090u) ||
-        movie > 1 || byte(gt_view + GT_SPECIAL_FLAG)) {
+    /* Fn can leave the shutter-type customization value at V+0xd2e9e8
+     * set across playback sessions. Only use the playback flags, movie
+     * status and the verified foreground view stack here. */
+    if (!playback_flags(flags) || movie > 1) {
         return 0;
     }
 
@@ -137,7 +143,7 @@ static uint32_t playback(void) {
     /* The confirmation dialog (28) can leave the flags and photo view unchanged.
      * Only accept co-resident views observed during normal playback.
      * Scan the entire table, including overlays loaded after the photo. */
-    uint32_t photo = 0, child = 0, type = 0, volume = 0;
+    uint32_t photo = 0, child = 0, type = 0, volume = 0, rec = 0;
     for (; count; --count, entry += 16) {
         uint32_t v = word(entry + 4);
         if (!v)
@@ -150,6 +156,8 @@ static uint32_t playback(void) {
             return 0;
         if (id == PHOTO && !photo)
             photo = v;
+        else if (id == GT_MOVIE_REC_ID && !rec)
+            rec = v;
         else if (id == VOLUME && !volume)
             volume = v;
         else if (!child && (id == INDEX || id == FOLDER || id == EMPTY ||
@@ -161,6 +169,14 @@ static uint32_t playback(void) {
             return 0;
         }
     }
+    /* The Movie dial leaves ViewMovieRecPatch in the stack under playback.
+     * Accept only its observed suspended state, never a live recording view. */
+    if (!!rec != !!(status & GT_MOVIE_MODE_BIT) ||
+        (rec && (word(rec) != gt_view + GT_MOVIE_REC_VT || word(rec + 4) != 3 ||
+                 word(rec + 0x18) != GT_MOVIE_REC_ID || word(rec + 0x24) != manager ||
+                 word(rec + 0x20) != gt_view + GT_MOVIE_REC_PB ||
+                 word(rec + 0x28) != gt_view + GT_MOVIE_REC_SECONDARY)))
+        return 0;
     if (!photo || word(photo) != gt_view + GT_PHOTO_VT ||
         word(photo + 0x18) != PHOTO || word(photo + 0x24) != manager ||
         movie != (type == MOVIE) || (volume && !movie)) {
@@ -1543,6 +1559,19 @@ uint32_t gt_tick(uint32_t system) {
         __atomic_load_n(&g->enabled, __ATOMIC_ACQUIRE) && system == word(gt_obj + GT_WIDGET_SYSTEM)) {
         uint32_t n = __atomic_load_n(&g->consumed, __ATOMIC_RELAXED);
         uint32_t end = __atomic_load_n(&g->produced, __ATOMIC_ACQUIRE);
+        /* The worker filters reports outside playback, including finger lifts.
+         * Drop interrupted contacts and queued work on the widget thread even
+         * if no new sample arrived. Otherwise a stale second contact can
+         * block every swipe when playback resumes. */
+        if (!playback_flags(foreground_flags(word(gt_view + GT_PB_FLAGS)))) {
+            if (n != end || g->view || g->click_view || g->pair.slots || g->pair.blocked ||
+                g->pair.pending || g->drag.coast_view || g->drag.retry || g->drag.rail_view) {
+                reset_contact();
+                __atomic_store_n(&g->consumed, end, __ATOMIC_RELEASE);
+                __atomic_store_n(&g->overflow, 0, __ATOMIC_RELEASE);
+            }
+            return word(gt_obj + GT_QUEUE_DEPTH);
+        }
         if (n != end) {
             uint32_t now = milliseconds();
             if (__atomic_load_n(&g->overflow, __ATOMIC_ACQUIRE) || end - n > SAMPLES) {

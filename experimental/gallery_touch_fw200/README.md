@@ -27,6 +27,11 @@ versions, the α7C II and the α7CR are unsupported.
    two photos. Open the first photo and swipe left across the middle of the
    screen to see the next one.
 
+If a swipe has no effect just after startup, press the physical **MENU**
+button to open and close the menu once. Try the same photo again. The
+English v1.0 loader can start saved mods on that first menu visit. Leave
+**Mod Status** on. Gallery Touch works with Menu Touch Full on or off.
+
 To disable Gallery Touch, set **Mod Status** to **OFF**. To remove it,
 repeat the shutdown procedure in step 2 and remove only `GalleryTouch.mod`
 from the card. The [main guide](../../README_EN.md) explains how to use
@@ -56,11 +61,24 @@ from the card. The [main guide](../../README_EN.md) explains how to use
 Choose **MENU → Playback → Image Index** to switch between **9 Images**
 and **25 Images**.
 
+If you use ScreenCal over a playback photo, a drag on a calibration slider
+may also move the photo. Close the overlay before using playback gestures.
+
+### Initial zoom
+
+Spreading two fingers on a single photo starts at the same magnification
+as Sony's double-tap zoom. The default can make the first jump feel large.
+
+For a smaller first step, choose **MENU → Playback → [Enlarge Initial Mag.](https://helpguide.sony.net/ilc/2020/v1/en/contents/TP1000147682.html) → Previous Mag.**
+Zoom out to the level you prefer before leaving the enlarged view. The
+camera remembers the last level for both gestures. If you exit at high
+magnification, the next zoom will also start high.
+
 ### Pinch speed
 
 Select **Gallery Touch → Pinch speed** and press the center of the control
-wheel to cycle through the settings. Each change takes effect the next time
-you pinch or spread two fingers on an enlarged photo.
+wheel to cycle through the settings. Pinch speed controls how quickly you
+move through zoom levels once the photo is enlarged.
 
 Start with **Smooth**. For the same finger movement, **Fine** moves through
 fewer zoom levels and **Classic** moves through the fewest. Choose **Fast**
@@ -97,20 +115,40 @@ for 0.65–1.2 seconds, then lift your finger. The action runs once on release.
 
 ## Verification
 
-- **Tested on a real camera** — Photo navigation, display changes (DISP),
-  thumbnail selection and two-finger zoom were verified on an original
-  ILCE-7C running firmware 2.00 with the v1.0 English SD loader. After the
-  camera test, the mod and the first speed option were renamed. Only those
-  two labels and the submenu checksum changed. All 13,104 bytes of executable
-  code, the three hook guards and the five relocation entries match the
-  tested build byte for byte.
-- **Offline checks** — The renamed build ran in a firmware 2.00 emulator
-  with Menu Touch Full enabled. Playback screens matched reference frames
-  from simulated button presses and individual zoom steps. Tests of all
-  four speeds used simulated touch input. Exact zoom step counts and the
-  Rating, Rotate and Protect controls were checked offline only.
-- **Distribution file** — 13,540 bytes. Before installation, the SHA-256 is
-  `e7db3c97676daeb8e1bde50301741110a88818917d3119d4dc7259ffe0d8d519`.
+**On the camera.** An earlier build sometimes stopped responding after a
+restart even though Mod Status showed ON. The 200H diagnostic build was
+retested on an original ILCE-7C with firmware 2.00 and the English v1.0
+SD loader. Photo navigation, DISP, touch selection in the 9- and 25-image
+indexes and two-finger zoom worked. The tester also reported success
+after using Fn, interrupting a gesture with MENU and switching Menu Touch
+Full off and back on.
+
+**Distributed build.** The supplied `GalleryTouch.mod` uses the same gesture
+code with the diagnostic menu title disabled. Rebuilding the 200H source
+with diagnostics off reproduced this file byte for byte. This exact
+14,196-byte file passed 123 offline tests with the FW 2.00 library and
+another run of the same 123 tests without it. Its SHA-256 before use is
+`98a194f06906a2c8a590f45a227f3f584ce97dba7f54983e4b3975bd55be8649`.
+
+**Firmware 2.00 emulator.** Tests used simulated touches and synthetic
+photos. They identified two ways an earlier build could miss a swipe.
+
+- Opening Fn while shooting could leave a shutter customization value
+  set during playback. The old build misread it as a reason to block
+  gestures. The fix accepts normal playback while still checking the
+  foreground views and Touch Operation. The same swipe moved from photo
+  32 to 31 immediately after Fn and on later visits in P and A.
+- Lifting both fingers in MENU could leave a contact active. Gallery
+  Touch now clears unfinished gestures and pending actions when leaving
+  playback. The first swipe after returning worked in the diagnostic run.
+
+With the mode dial set to Movie, the emulator also showed a suspended
+recording view behind a still. Gallery Touch accepts that specific state
+and rejects an active recording view. In a separate auto-on test, the
+v1.0 loader activated the mod on the first MENU visit. These observations
+do not establish which condition caused the original camera failure.
+Exact zoom step counts and Rating, Rotate and Protect have only been
+tested offline.
 
 ## Build and test offline
 

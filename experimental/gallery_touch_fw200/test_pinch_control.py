@@ -3,7 +3,8 @@ import unittest
 
 import test_gestures as gestures
 from test_gallery_touch import (
-    DOWN, ENTER, INDEX, MOD, SYSTEM, TABLE, ZOOM_IN, ZOOM_OUT, stock_tail,
+    DOWN, ENTER, INDEX, MOD, SHUTTER_TYPE_CUSTOM_DISABLE, SYSTEM, TABLE,
+    ZOOM_IN, ZOOM_OUT, stock_tail,
 )
 
 
@@ -22,6 +23,14 @@ class PinchControl(unittest.TestCase):
         m = gestures.Gestures.boot(self, zoom=zoom, **kwargs)
         m.uc.mem_write(m.bss + 12, bytes([speed]))
         return m
+
+    def test_zoom_pinch_after_fn(self):
+        m = self.boot()
+        m.put(m.view + SHUTTER_TYPE_CUSTOM_DISABLE, 1)
+        self.start(m, 140, 500)
+        self.pair(m, 160, 480, advance=100)
+        self.pair(m, 185, 455, advance=100)
+        self.assertEqual(m.keys, [ZOOM_OUT, ZOOM_OUT])
 
     def test_same_travel_each_setting(self):
         for mode, count in enumerate((3, 5, 9, 12)):

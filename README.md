@@ -92,7 +92,7 @@
 | `OpenGate32.mod` | **MIT** · `OpenGate 3:2` (`6.9 KiB`) | **OpenGate 3:2**（`@jbera123` 贡献；4K 24p NTSC 4000 行全高读出 + 3:2 预览 + SAR 27:32 + `tkhd` 3840×2560，纯 RAM） | **可选进阶**（`optional-mods.zip`，附 `README_OpenGate32.md`） |
 | `SoftSkinMenu.mod` | 社区 PR #5 · `Soft Skin Menu` (`288 B`) | 解锁相机设置 1 第 `14/14` 页原厂「柔肤效果」菜单（仅对静态拍照 JPEG 生效，移除前须先设回「关」） | **可选实验**（`optional-mods.zip`，不默认打入） |
 | [`NativeT.mod`](experimental/remote_transfer_fw200/README.md) | 社区实验版（`16,864 B`） | 通过 USB 在同一会话中遥控相机并读取 SD 卡文件，需配套软件支持 Remote Transfer | **单独下载**，初始为关 |
-| [`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md) | 社区实验版（`13,540 B`） | 滑动浏览照片、切换显示信息（DISP）、点选缩略图和双指缩放 | **单独下载**，初始为关 |
+| [`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md) | 社区实验版（`14,196 B`） | 滑动浏览照片、切换显示信息（DISP）、点选缩略图和双指缩放 | **单独下载**，初始为关 |
 
 ### 0. `v1.0` 稳定性大扫除与阶段 3 插件核心能力
 - **新增 `RearLcd60fps.mod`（`背屏 60fps`，v2.2）—— 真 60 fps 丝滑背屏取景**：
@@ -208,6 +208,7 @@
 - **[Gallery Touch](experimental/gallery_touch_fw200/README.md)** 仅适用于固件版本为 `2.00` 的初代 α7C（ILCE-7C）。回放单张照片时，向左滑动查看下一张，向右滑动查看上一张。向上滑动切换显示信息（DISP），向下滑动打开影像索引。
   - 在影像索引（9 张或 25 张）中，轻触缩略图即可选中，轻触已选中的缩略图即可打开照片。在放大显示时，张开双指可继续放大，捏合双指可缩小。
   - 如已安装 SD 卡自启版，关机后只需将 [`GalleryTouch.mod`](experimental/gallery_touch_fw200/GalleryTouch.mod) 复制到 `SD:/mods/`。冷启动后，先在相机菜单中选择 **设置 → 触摸操作 → 开**，再选择 **Mods → Gallery Touch → Mod Status → ON**。双指缩放速度（**Pinch speed**）默认为 **Smooth**。
+  - 若开机后手势无响应，请先用实体 **MENU** 键打开再关闭菜单。若初始放大倍率过高，可选择 **播放 → 放大初始放大倍率 → 上一次放大倍率**，退出放大显示前先调低倍率。详见[缩放说明](experimental/gallery_touch_fw200/README.md#initial-zoom)。
 
 - **[Remote T (USB)](experimental/remote_transfer_fw200/README.md)** 适用于 α7C 一代 FW `2.00`。支持在同一 USB 会话中遥控相机并读取 SD 卡文件。电脑端应用需通过 Sony Camera Remote SDK 指定 `CrSdkControlMode_RemoteTransfer`。
   - 请先备份存储卡。仅将 [`NativeT.mod`](experimental/remote_transfer_fw200/NativeT.mod) 复制到 `SD:/mods/`。首次加载默认为**关**，切换时会将选择写回该文件。切换前请断开 USB。请等存储卡指示灯熄灭后再关机。

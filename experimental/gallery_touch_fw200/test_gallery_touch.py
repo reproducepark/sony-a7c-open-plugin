@@ -29,6 +29,9 @@ R = SimpleNamespace(**{
         Path(__file__).with_name("firmware.h").read_text(), re.MULTILINE)
 })
 GUARD_SHA = "59af10a88c661ab82331d55625b7ad5f3e95005ac10c9c931820fc4f3a01a77e"
+# FW 2.00 setShutterTypeCustomDisableVal(int) writes this shooting setting.
+# It can remain 1 in normal playback after opening Fn.
+SHUTTER_TYPE_CUSTOM_DISABLE = 0xD2E9E8
 OFFSET, DEPTH, INPUT = 0x61CDB4, 0x61CB1C, 0x8BB3B4
 GUARDS = (
     (OFFSET, 16, GUARD_SHA),
@@ -206,6 +209,19 @@ class Payload:
         self.put(INDEX, module + R.INDEX_VT, 2)
         self.put(INDEX + 0x18, 0x5E, 1, module + R.INDEX_HANDLER, MANAGER, module + R.INDEX_SECONDARY)
         self.put(WIDGET + 0x4AC, 23)
+
+    def movie_dial(self):
+        # A still picture viewed with the shooting dial set to Movie.
+        # The suspended recording view is independent of movie playback.
+        rec = PHOTO + 0x800
+        slot = self.get(MANAGER)
+        self.put(MANAGER, slot + 1)
+        self.put(TABLE + slot * 16 + 4, rec, R.MOVIE_REC_ID)
+        self.put(rec, self.view + R.MOVIE_REC_VT, 3)
+        self.put(rec + 0x18, R.MOVIE_REC_ID, 1, self.view + R.MOVIE_REC_PB, MANAGER,
+                 self.view + R.MOVIE_REC_SECONDARY)
+        self.put(self.status, self.get(self.status) | 0x800)
+        return rec
 
     def zoom(self):
         self.put(PHOTO + 4, 4)
@@ -679,6 +695,117 @@ class GalleryTouch(unittest.TestCase):
             m.press_release(576, 214)
             self.assertEqual(m.keys, [RIGHT])
 
+    def test_still_playback_with_movie_dial(self):
+        for bits in (0x10000, 0x10400, 0x30000, 0x30400):
+            with self.subTest(bits=hex(bits)):
+                m = self.active()
+                m.put(m.status, bits | 0x10)
+                m.movie_dial()
+                m.swipe()
+                m.swipe(0, -150)
+                m.press_release(580, 218)
+                m.send(3, ms=495)
+                self.assertEqual(m.keys, [RIGHT, UP, RIGHT])
+                for side, x, y in ((3, 338, 108), (5, 228, 85)):
+                    m = self.active()
+                    m.index(side)
+                    m.put(m.status, bits | 0x30)
+                    m.movie_dial()
+                    m.tap(x, y)
+                    self.assertEqual(m.selections, [1])
+                m = self.active()
+                m.folder(MODES[0])
+                m.put(m.status, bits | 0x90)
+                m.movie_dial()
+                m.tap(52, 365)
+                self.assertEqual(m.moves, ["mode_down"] * 3)
+
+    def test_fn_shutter_cache_does_not_block_still_playback(self):
+        for status, number in itertools.product((0x30010, 0x10410), (32, 0xFFFFFFFF)):
+            with self.subTest(status=hex(status), number=number):
+                m = self.active()
+                m.put(m.status, 0x8020000)  # Shooting Fn, no playback.
+                m.put(m.view + SHUTTER_TYPE_CUSTOM_DISABLE, 1)
+                m.drain()
+                m.swipe()
+                self.assertEqual(m.calls, [])
+                m.put(m.status, status)
+                m.put(PHOTO + 0x198, number, number)
+                for _ in range(2):
+                    m.swipe(170)
+                    m.swipe(0, -175)
+                    m.press_release(580, 218)
+                    m.send(3, ms=495)
+                    m.call(m.off, 0)
+                    m.call(m.on, 1)
+                self.assertEqual(m.keys, [LEFT, UP, RIGHT] * 2)
+                self.assertEqual(m.get(m.view + SHUTTER_TYPE_CUSTOM_DISABLE), 1)
+
+    def test_shutter_setting_does_not_select_the_playback_view(self):
+        for side, x, y in ((3, 338, 108), (5, 228, 85)):
+            m = self.active()
+            m.put(m.view + SHUTTER_TYPE_CUSTOM_DISABLE, 1)
+            m.index(side)
+            m.tap(x, y)
+            self.assertEqual(m.selections, [1])
+        m = self.active()
+        m.put(m.view + SHUTTER_TYPE_CUSTOM_DISABLE, 1)
+        m.zoom()
+        m.press_release(576, 214)
+        self.assertEqual(m.keys, [RIGHT])
+
+    def test_shutter_setting_cannot_authorize_other_screens(self):
+        m = self.active()
+        m.put(m.view + SHUTTER_TYPE_CUSTOM_DISABLE, 1)
+        for address, value in ((m.status, 0x30012), (m.status, 0x8030010),
+                               (m.status, 0x20000), (m.status, 0x30030),
+                               (m.view + R.MOVIE_FLAG, 1), (m.view + R.MOVIE_FLAG, 2),
+                               (TABLE + 8, 0x28), (TABLE + 8, 0xB5),
+                               (PHOTO + 4, 4), (PHOTO + 0x20, m.view + R.PHOTO_CHILD)):
+            saved = m.get(address)
+            m.put(address, value)
+            m.swipe()
+            m.put(address, saved)
+        for off in (0, 2):
+            m.touch = off
+            m.swipe()
+        self.assertEqual((m.calls, m.keys, m.selections), ([], [], []))
+
+    def test_movie_dial_requires_the_suspended_recording_view(self):
+        m = self.active()
+        rec = m.movie_dial()
+        for address, value in ((rec, m.view + R.PHOTO_VT), (rec + 4, 4), (rec + 0x18, 0x79),
+                               (rec + 0x20, m.view + 0x1AED05), (rec + 0x24, 0),
+                               (rec + 0x28, 0), (TABLE + 52, 0), (TABLE + 56, 0x28),
+                               (TABLE + 8, 0x28), (TABLE + 8, R.MOVIE_REC_ID),
+                               (m.status, 0x30010), (m.status, 0x30812), (m.status, 0x34810),
+                               (m.view + R.MOVIE_FLAG, 2), (m.view + R.MOVIE_FLAG, 1)):
+            with self.subTest(address=hex(address), value=hex(value)):
+                old = m.get(address)
+                m.put(address, value)
+                m.swipe()
+                m.put(address, old)
+                self.assertEqual(m.calls, [])
+        m.swipe()
+        self.assertEqual(m.keys, [RIGHT])
+
+    def test_shooting_dial_change_cancels_a_contact_and_deferred_click(self):
+        for midway in (True, False):
+            m = self.active()
+            if midway:
+                m.send(PRESS)
+                m.send(MOVE, 214)
+            else:
+                m.press_release(580, 215)
+            m.movie_dial()
+            if midway:
+                m.send(RELEASE, 214)
+            else:
+                m.send(3, ms=490)
+            self.assertEqual(m.keys, [])
+            m.swipe()
+            self.assertEqual(m.keys, [RIGHT])
+
     def test_wb_variants_do_not_authorize_overlays_or_other_flags(self):
         m = self.active()
         for bit in sorted(set(range(32)) - {4, 10, 16, 17}):
@@ -688,7 +815,7 @@ class GalleryTouch(unittest.TestCase):
                 self.assertEqual(m.calls, [])
         m.put(m.status, 0x30410)
         for at, value in [(TABLE + 8, 0x28), (PHOTO + 4, 7),
-                          (m.view + R.SPECIAL_FLAG, 1), (m.view + R.MOVIE_FLAG, 1)]:
+                          (m.view + R.MOVIE_FLAG, 2), (m.view + R.MOVIE_FLAG, 1)]:
             with self.subTest(at=hex(at)):
                 saved = m.get(at)
                 m.put(at, value)
@@ -762,7 +889,7 @@ class GalleryTouch(unittest.TestCase):
         for address, value in [
                 (m.status, 0x20000), (m.status, 0x30012), (m.status, 0x30030),
                 (m.status, 0x34010), (m.status, 0x8000000 | 0x10010),
-                (m.view + R.MOVIE_FLAG, 1), (m.view + R.SPECIAL_FLAG, 1),
+                (m.view + R.MOVIE_FLAG, 1), (m.view + R.MOVIE_FLAG, 2),
                 (m.obj + R.WIDGET_SYSTEM, 0), (m.obj + R.VIEW_MANAGER, 0),
                 (MANAGER, 0), (MANAGER, 129), (MANAGER + 32, 0),
                 (TABLE + 20, 1), (TABLE + 24, R.ZOOM_ID), (PHOTO, 0),
@@ -1102,7 +1229,7 @@ class GalleryTouch(unittest.TestCase):
         m = self.active()
         m.movie(panel=True)
         for addr, val in [(m.view + R.MOVIE_FLAG, 0), (m.view + R.MOVIE_FLAG, 2),
-                          (m.view + R.SPECIAL_FLAG, 1), (m.status, 0x30012),
+                          (m.status, 0x8000000 | 0x30010), (m.status, 0x30012),
                           (INDEX, 0), (INDEX + 0x20, 0), (INDEX + 0x28, 0),
                           (m.module + R.MOVIE_VT + 0x78, 0), (INDEX + 4, 3),
                           (TABLE + 8, 0x28), (TABLE + 8, 0x7C), (PHOTO + 4, 5)]:
@@ -1297,7 +1424,7 @@ class GalleryTouch(unittest.TestCase):
         m = self.active()
         m.index()
         for address, value in [
-                (m.status, 0x30032), (m.status, 0x30010), (m.view + R.SPECIAL_FLAG, 1),
+                (m.status, 0x30032), (m.status, 0x30010), (m.view + R.MOVIE_FLAG, 2),
                 (m.view + R.MOVIE_FLAG, 1), (TABLE + 8, 0x28), (TABLE + 40, R.ZOOM_ID),
                 (PHOTO + 4, 5), (PHOTO + 0x20, m.view + R.PHOTO_ACTIVE),
                 (INDEX, 0), (INDEX + 4, 3), (INDEX + 0x18, R.PHOTO_ID), (INDEX + 0x20, 0),

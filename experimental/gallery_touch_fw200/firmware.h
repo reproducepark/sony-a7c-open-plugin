@@ -5,6 +5,7 @@
 
 /* The native view table on 2.00 lacks the Privacy Notice entry.
  * Earlier IDs, including index and movie, stay at their original values. */
+#define GT_MOVIE_REC_ID       0x78
 #define GT_PHOTO_ID           0xb8
 #define GT_ZOOM_ID            0xdb
 #define GT_VOLUME_ID          0xd2
@@ -37,7 +38,9 @@
 /* viewUnified2.so */
 #define GT_PB_FLAGS           0x0d2ea28
 #define GT_MOVIE_FLAG         0x0d2e9d0
-#define GT_SPECIAL_FLAG       0x0d2e9e8
+#define GT_MOVIE_REC_VT       0x0b0a548
+#define GT_MOVIE_REC_PB       0x019dfe5
+#define GT_MOVIE_REC_SECONDARY 0x0b0a6fc
 #define GT_PHOTO_VT           0x0b14698
 #define GT_PHOTO_ACTIVE       0x0300809
 #define GT_PHOTO_POSTER       0x03000f1

@@ -62,6 +62,89 @@ class Gestures(unittest.TestCase):
             self.emit(m, 1, 0, x1, y, mask=mask)
             self.emit(m, 0, 0, x0, y, mask=mask)
 
+    def test_lost_lifts_on_playback_exit_do_not_block_the_next_swipe(self):
+        for outside in (0x10012, 0x10000, 0x20000, 0):
+            with self.subTest(outside=hex(outside)):
+                m = self.boot()
+                self.start(m)
+                # Lifts in MENU or after shutdown are filtered by the worker.
+                m.put(m.status, outside)
+                m.drain()
+                self.lift(m, 150, 489)
+                m.put(m.status, 0x10010)
+                for _ in range(3):
+                    self.emit(m, 0, 1, 320)
+                    m.swipe(start=m.clock)
+                    self.emit(m, 0, 0, 150)
+                self.assertEqual(m.keys, [RIGHT] * 3)
+
+    def test_single_lift_in_menu_does_not_consume_the_first_swipe(self):
+        for photo in (0x10410, 0x30010):
+            with self.subTest(photo=hex(photo)):
+                m = self.boot()
+                m.put(m.status, photo)
+                self.emit(m, 0, 1, 135)
+                m.send(PRESS, 135, 235, ms=m.clock)
+                m.put(m.status, photo | 2)
+                m.drain()
+                self.emit(m, 0, 0, 135)
+                self.assertEqual(m.keys, [])
+                # Return via physical controls before the 12 s stale-input timeout.
+                m.put(m.status, photo)
+                self.emit(m, 0, 1, 320, advance=8500)
+                m.swipe(170, start=m.clock)
+                self.emit(m, 0, 0, 490)
+                self.assertEqual(m.keys, [LEFT])
+
+    def test_lost_lifts_do_not_block_the_next_index_tap(self):
+        m = self.boot()
+        m.index()
+        self.start(m, mask=2)
+        m.put(m.status, 0x30032)
+        m.drain()
+        m.put(m.status, 0x30030)
+        m.tap(338, 108)
+        self.assertEqual((m.keys, m.selections), ([], [1]))
+
+    def test_playback_exit_drops_a_partial_swipe_and_deferred_click(self):
+        for during_swipe in (True, False):
+            m = self.boot()
+            if during_swipe:
+                m.send(PRESS)
+                m.send(MOVE, 170)
+            else:
+                m.press_release(580, 218)
+            m.put(m.status, 0x30012)
+            m.drain()
+            m.put(m.status, 0x30010)
+            if during_swipe:
+                m.send(RELEASE, 170, ms=401)
+            else:
+                m.send(3, ms=495)
+            self.assertEqual(m.keys, [])
+            m.swipe(start=600)
+            self.assertEqual(m.keys, [RIGHT])
+
+    def test_exit_drops_a_press_queued_before_menu_opened(self):
+        m = self.boot()
+        m.index()
+        m.raw(1, 338, 108, flush=False)
+        m.put(m.status, 0x30032)
+        m.drain()
+        m.put(m.status, 0x30030)
+        m.raw(0, 338, 108)
+        self.assertEqual((m.keys, m.selections), ([], []))
+        m.tap(338, 108)
+        self.assertEqual((m.keys, m.selections), ([], [1]))
+
+    def test_movie_dial_zoom_uses_the_calibrated_pair(self):
+        m = self.boot(True)
+        m.movie_dial()
+        self.start(m)
+        self.pair(m, 185, 454)
+        self.lift(m, 185, 454)
+        self.assertEqual(m.keys, [ZOOM_OUT])
+
     def test_two_moving_and_both_lift_orders(self):
         for reverse in (True, False):
             m = self.boot(True)
