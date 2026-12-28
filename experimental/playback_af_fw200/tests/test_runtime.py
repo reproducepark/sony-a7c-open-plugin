@@ -245,12 +245,80 @@ class Runtime(Arm):
             self.cpu.mem_write(LIST + 16, words(0, PHOTO+256, view, 0))
             self.ticks(1)
             self.points()
-        for flag in [0xd2e9d0, 0xd2e9e8]:
-            self.cpu.mem_write(LIST + 16, bytes(16))
-            self.cpu.mem_write(VIEW + flag, b"\x01")
+        self.cpu.mem_write(LIST + 16, bytes(16))
+        self.cpu.mem_write(VIEW + 0xd2e9d0, b"\x01")
+        self.ticks()
+        self.points()
+
+    def test_still_playback_after_fn_with_cached_shutter_setting(self):
+        self.cpu.mem_write(VIEW + 0xd2ea28, words(0x8020000))  # shooting Fn
+        self.cpu.mem_write(VIEW + 0xd2e9e8, words(1))
+        self.ticks()
+        self.assertFalse(self.paths)
+        for flags in (0x30010, 0x10410):
+            self.cpu.mem_write(VIEW + 0xd2ea28, words(flags))
+            self.ticks()
+            self.points((138, 104, 0x1f5f))
+            self.cpu.mem_write(VIEW + 0xd2ea28, words(0x20000))  # live view
+            self.ticks(1)
+            self.points()
+
+    def movie_dial(self):
+        # Suspended recording view below a still, as observed in Gallery Touch #20.
+        rec = PHOTO + 0x800
+        self.cpu.mem_write(VIEW + 0xd2ea28, words(0x10810))
+        self.cpu.mem_write(MANAGER, words(2))
+        self.cpu.mem_write(LIST + 16, words(0, rec, 0x78, 0))
+        self.cpu.mem_write(rec, words(VIEW + 0xb0a548, 3, 0, 0, 0, 0, 0x78, 1,
+                                      VIEW + 0x19dfe5, MANAGER, VIEW + 0xb0a6fc))
+        return rec
+
+    def test_movie_dial_navigation_and_return_to_stills(self):
+        self.movie_dial()
+        self.cpu.mem_write(VIEW + 0xd2e9e8, words(1))
+        self.ticks()
+        self.points((138, 104, 0x1f5f))
+        self.cpu.mem_write(VIEW + 0xd2ea28, words(0x30c10))
+        self.filename = b"DSC00031.ARW"
+        self.content = raw((4500, 3000))
+        self.ticks()
+        self.points((458, 344, 0x1f5f), (138, 104, 0))
+        self.cpu.mem_write(VIEW + 0xd2ea28, words(0x10800))  # Movie standby
+        self.ticks(1)
+        self.points()
+        self.cpu.mem_write(MANAGER, words(1))
+        self.cpu.mem_write(VIEW + 0xd2ea28, words(0x30010))
+        self.ticks()
+        self.points((458, 344, 0x1f5f))
+
+    def test_movie_dial_rejects_live_recording_and_mismatched_views(self):
+        rec = self.movie_dial()
+        for address, bad in (
+            (rec, 0), (rec + 4, 5), (rec + 24, 0xb8), (rec + 32, 0),
+            (rec + 36, 0), (rec + 40, 0), (LIST + 20, rec + 1),
+            (MANAGER, 1), (VIEW + 0xd2ea28, 0x10010), (VIEW + 0xd2ea28, 0x10830),
+            (VIEW + 0xd2e9d0, 1),
+        ):
+            with self.subTest(address=hex(address), value=bad):
+                saved = bytes(self.cpu.mem_read(address, 4))
+                self.cpu.mem_write(address, words(bad))
+                self.ticks()
+                self.points()
+                self.cpu.mem_write(address, saved)
+        self.cpu.mem_write(MANAGER, words(3))
+        for view in (0x78, 0xdb, 0x28):
+            self.cpu.mem_write(LIST + 32, words(0, rec, view, 0))
             self.ticks()
             self.points()
-            self.cpu.mem_write(VIEW + flag, b"\x00")
+        self.assertFalse(self.paths)
+
+    def test_recording_resumes_during_photo_read(self):
+        rec = self.movie_dial()
+        self.during = lambda: self.cpu.mem_write(rec + 4, words(5))
+        self.ticks()
+        self.assertEqual(self.events.count("close"), 1)
+        self.assertEqual(self.writes, 0)
+        self.points()
 
     def test_changes_during_read_discard_the_result(self):
         self.during = lambda: setattr(self, "filename", b"DSC00031.JPG")

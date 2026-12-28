@@ -1,20 +1,34 @@
 #include "platform.h"
 
-/* The playback parent remains allocated under dialogs, zoom, and the
- * index. Check the entire view stack before accepting a single photo. */
-static int normal_flags(void) {
-    return (WORD(pa_view + PA_PB_FLAGS) & ~(0x20000u | 0x400u)) == 0x10010u &&
-           !BYTE(pa_view + PA_MOVIE_FLAG) && !BYTE(pa_view + PA_SPECIAL_FLAG);
+/* As in Gallery Touch #20, Fn can leave a shutter setting at 0xd2e9e8
+ * set during normal playback. Use the playback state and view stack. */
+static uint32_t photo_flags(void) {
+    uint32_t flags = WORD(pa_view + PA_PB_FLAGS);
+    if ((flags & ~(0x20000u | 0x400u | PA_MOVIE_MODE_BIT)) != 0x10010u ||
+        BYTE(pa_view + PA_MOVIE_FLAG))
+        return 0;
+    return flags;
+}
+
+/* On the Movie dial, the recording view stays below the photo. Only its
+ * suspended playback state is compatible with a still-photo overlay. */
+static int suspended_recorder(PaBus *bus, uint32_t ptr, uint32_t manager) {
+    uint32_t rec[11];
+    return pa_copy(bus, rec, ptr, sizeof(rec)) &&
+           rec[0] == pa_view + PA_MOVIE_REC_VT && rec[1] == 3 &&
+           rec[6] == PA_MOVIE_REC_ID && rec[8] == pa_view + PA_MOVIE_REC_PB &&
+           rec[9] == manager && rec[10] == pa_view + PA_MOVIE_REC_SECONDARY;
 }
 
 int pa_photo(PaBus *bus) {
-    if (!normal_flags())
+    uint32_t flags = photo_flags();
+    if (!flags)
         return 0;
     uint32_t manager = WORD(pa_obj + PA_VIEW_MANAGER);
     uint32_t header[9], rows[128][4], obj[10];
     if ((manager & 3) || !pa_copy(bus, header, manager, sizeof(header)))
         return 0;
-    unsigned count = header[0], table = header[8], photo = 0;
+    unsigned count = header[0], table = header[8], photo = 0, recorder = 0;
     if (!count || count > 128 || (table & 3) ||
         !pa_copy(bus, rows, table, count * sizeof(rows[0])))
         return 0;
@@ -23,13 +37,20 @@ int pa_photo(PaBus *bus) {
         if (!ptr || id == 0x33 || id == PA_BASE_EXTRA_ID ||
             (id >= PA_BASE_FIRST_ID && id <= PA_BASE_LAST_ID))
             continue;
-        if (id != PA_PHOTO_ID || photo || (ptr & 3))
+        if (ptr & 3)
             return 0;
-        photo = ptr;
+        if (id == PA_PHOTO_ID && !photo)
+            photo = ptr;
+        else if (id == PA_MOVIE_REC_ID && !recorder)
+            recorder = ptr;
+        else
+            return 0;
     }
-    if (!photo || !pa_copy(bus, obj, photo, sizeof(obj)) ||
+    if (!photo || !!recorder != !!(flags & PA_MOVIE_MODE_BIT) ||
+        (recorder && !suspended_recorder(bus, recorder, manager)) ||
+        !pa_copy(bus, obj, photo, sizeof(obj)) ||
         obj[0] != pa_view + PA_PHOTO_VT || obj[6] != PA_PHOTO_ID ||
-        obj[9] != manager || manager != WORD(pa_obj + PA_VIEW_MANAGER) || !normal_flags())
+        obj[9] != manager || manager != WORD(pa_obj + PA_VIEW_MANAGER) || flags != photo_flags())
         return 0;
     return (obj[1] == 5 && obj[8] == pa_view + PA_PHOTO_ACTIVE) ||
            (obj[1] == 3 && obj[8] == pa_view + PA_PHOTO_POSTER);

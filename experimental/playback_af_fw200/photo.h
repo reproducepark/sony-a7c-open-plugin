@@ -6,8 +6,8 @@
 
 enum { ST_WIDTH = 640, ST_HEIGHT = 480, ST_HEAD = 128 * 1024, ST_PHOTO = 2 };
 
-/* Retain the complete record layout for byte-identical rebuilds of the
- * camera-tested payload. Only geometry, orientation and af are populated. */
+/* Keep the original Shooting Tools layout. Only geometry, orientation
+ * and af are populated. */
 typedef struct {
     uint32_t width, height, orientation, ref_w, ref_h, x, y, box_w, box_h;
     uint32_t iso, exposure_num, exposure_den, f100, focal100, white_balance;
