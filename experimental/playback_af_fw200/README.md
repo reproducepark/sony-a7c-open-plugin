@@ -8,6 +8,10 @@ It starts **OFF**. The camera buttons are sufficient. You can build and use
 Playback AF without [Gallery Touch (PR #20)](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20).
 See [credits and redistribution](#credits-and-redistribution) before sharing the file.
 
+**R2 is awaiting a camera retest.** The earlier build worked on the contributor's
+camera. In the FW 2.00 emulator its marker could disappear after opening Fn or
+turning the mode dial to Movie. R2 fixes both playback checks.
+
 | Green, upper left | Yellow, lower right |
 | --- | --- |
 | ![Green corners at the upper left of a test chart](green.png) | ![Yellow corners near the lower right of a test chart](yellow.png) |
@@ -21,7 +25,8 @@ lower-right marker leaves space for Sony's on-screen text.
    Disconnect USB, turn the camera off, wait for the access lamp to go out
    and remove the battery for at least 30 seconds.
 2. Use a card reader to add only [`PlaybackAF.mod`](PlaybackAF.mod) at
-   `SD:/mods/PlaybackAF.mod`. Keep the existing loader and other files.
+   `SD:/mods/PlaybackAF.mod`. If upgrading, save the previous file on your PC
+   and replace it. Keep only one copy on the card. Keep the existing loader.
    Eject the card safely, insert it, reinstall the battery and power on.
 3. Open **Mods → Playback AF → Mod Status → ON**. Choose **Frame color**
    (Green or Yellow). Leave **Rotation** at **Use EXIF** unless the camera
@@ -41,6 +46,24 @@ This also occurred with Gallery Touch alone. Returning via **`< Back`**
 first worked in the emulator. Check the displayed format before shooting
 and reopen the menu if necessary. This behavior is unconfirmed on hardware.
 
+## R2 camera checks
+
+Use two original photos that show markers in different places. Start with
+Playback AF alone. Confirm each marker first, then repeat these steps.
+
+1. Return to shooting, open Fn and press Playback without changing a setting.
+   Check both photos. Repeat after closing Fn and half-pressing the shutter.
+2. From shooting, turn the dial to Movie and wait for standby. Without
+   recording, play the same stills. Check that the marker follows each photo.
+   Return to shooting, turn the dial to P and check playback again.
+3. Check that zoom, index and live view hide the marker. Switch the module
+   OFF and confirm the corners disappear. If needed, restore the previous
+   file using the shutdown procedure above.
+
+**Movie to P in the emulator.** Returning to P and entering playback produced
+a completely black LCD in both the R2 run and a control run without any
+modules. This sequence still needs a physical camera check.
+
 ## 中文速查
 
 仅限初代 α7C（ILCE-7C）固件 **2.00**，需已安装 v1.1.0 SD 加载器。
@@ -48,6 +71,12 @@ and reopen the menu if necessary. This behavior is unconfirmed on hardware.
 用读卡器将 [`PlaybackAF.mod`](PlaybackAF.mod) 放入 `SD:/mods/`，保留原有文件。
 安全弹出后插卡、装回电池并开机。插件默认关闭，编译和使用均不依赖
 [Gallery Touch（PR #20）](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20)。
+
+R2 修复了模拟器中使用 Fn 或切至视频档后回放照片时标记消失的问题，仍待真机复测。
+升级时请将旧版备份到电脑，再替换同名文件。用两张对焦位置不同的照片，分别在
+打开 Fn 后直接回放、视频档待机时回放、切回 P 档后回放，确认标记跟随照片移动。
+在模拟器中，从视频档切回 P 档后进入回放曾出现全黑画面，不加载任何插件时也能复现。
+该步骤仍需真机确认。
 
 进入 **Mods → Playback AF → Mod Status → ON**，用 **Frame color** 选择绿色或黄色。
 竖拍照片若横向显示，选 **Rotation → Unrotated**。用中键选 **`< Back`** 返回
@@ -83,18 +112,19 @@ Mods 再按 MENU 退出。模拟器中直接按 MENU 退出后切到 S 档，首
 
 ## Verification
 
-The contributor confirmed that this **6,612-byte module** worked on a physical
-ILCE-7C with FW 2.00. The detailed scenarios below were checked offline.
+The hardware report applies to the [previous 6,612-byte build](https://github.com/reproducepark/sony-a7c-open-plugin/tree/0a6c50714a750151dae362007d1f218e4910a112/experimental/playback_af_fw200).
+The following checks cover the **6,708-byte R2 build**.
 
-- In the emulator, four enable, rapid navigation and disable cycles restored
-  the original screen each time. Separate runs covered all seven English
-  v1.1.0 modules present with only Playback AF active, and Playback AF active
-  alongside Gallery Touch and Menu Touch Full. All 32 original photos
-  retained their names, sizes and contents in each run.
-- A repeat emulator run used [Gallery Touch at 6f60f95](https://github.com/reproducepark/sony-a7c-open-plugin/tree/6f60f95a5f401e36ae440f19e2344114bbf13bb3/experimental/gallery_touch_fw200)
-  from PR #20 with Menu Touch Full. The marker followed swipes, disappeared
-  on a photo without coordinates, in the index, in zoom and in live view,
-  and returned in single-photo playback. All 32 photos were unchanged.
+- On the FW 2.00 emulator, the marker followed two photos after opening Fn
+  and while the mode dial was set to Movie. The old module hid it in both
+  cases. R2 ignores a cached shutter setting and only accepts a recording
+  view behind a still when the mode flag and suspended view state agree.
+- With [Gallery Touch at 6f60f95](https://github.com/reproducepark/sony-a7c-open-plugin/tree/6f60f95a5f401e36ae440f19e2344114bbf13bb3/experimental/gallery_touch_fw200)
+  and Menu Touch Full enabled, swiping after Fn moved the marker. Index,
+  zoom and live view hid it. Single-photo playback restored it.
+- A separate emulator run with the seven English v1.1.0 modules present
+  and only R2 active checked both colors, missing coordinates, histogram
+  view and switching OFF. All 32 original photos were unchanged in both runs.
 - The packaged ARM decoder was checked against the
   [ExifTool sample JPEG](https://exiftool.org/sample_images.html) and
   [raw.pixls.us](https://raw.pixls.us/) ARW samples 4144 and 4145.
@@ -102,13 +132,13 @@ ILCE-7C with FW 2.00. The detailed scenarios below were checked offline.
 
 | File | SHA-256 before use |
 | --- | --- |
-| `PlaybackAF.mod` | `3066b9f9799053aaf6179d2aa82a2648363c1580acf23dc76cc6618cae3e39a2` |
-| `PlaybackAF-ILCE7C-FW200.zip` | `04953a364ce6f16af5e463d4080df0baf4899d1727fa87436dc0727c1eb1b1d1` |
+| `PlaybackAF.mod` | `fa107e119c403e62580afb99be8e23121cb12a427a97d8a9661dbaa788c47f64` |
+| `PlaybackAF-ILCE7C-FW200-R2.zip` | `fe65845d17514158a882b1eb527880d7fb2aa635a46671548d812291c5de4ca5` |
 
 ## Test and rebuild
 
 From this directory, use Python 3.12 with Unicorn 2.1.4 for the packaged
-ARM tests. With no firmware files, 20 tests run and the library fingerprint
+ARM tests. With no firmware files, 24 tests run and the library fingerprint
 test is skipped. The second command uses Clang with ASan and UBSan to
 check 32,320 combinations of image size, orientation, location and zone.
 
@@ -132,7 +162,7 @@ python3 release.py build/staged
 ```
 
 The build compares the module and [test manifest](tests/manifest.json)
-with the checked-in copies before running all 21 tests. The last command
+with the checked-in copies before running all 25 tests. The last command
 recreates the single-entry trial ZIP for local comparison with the hashes above.
 
 ## Credits and redistribution
@@ -152,9 +182,10 @@ Playback AF is a contribution by `@reproducepark` to
   and [FocusFrameSize](https://github.com/exiftool/exiftool/blob/1d9781837a899e285f3ee4a44929e0bfda5d1abf/lib/Image/ExifTool/Sony.pm#L1738-L1748).
   [Sony.pm](https://github.com/exiftool/exiftool/blob/1d9781837a899e285f3ee4a44929e0bfda5d1abf/lib/Image/ExifTool/Sony.pm#L11972-L11977)
   uses the same terms as Perl. The module contains its own C decoder.
-- **Reused α7C code.** [firmware.h](firmware.h) takes eleven constants from
-  [Gallery Touch at 5115568](https://github.com/reproducepark/sony-a7c-open-plugin/blob/5115568fe3ace89cada9232e6ad4cecb2388dcce/experimental/gallery_touch_fw200/firmware.h)
-  and renames the prefix. The photo layout, geometry, file helpers and
+- **Reused α7C code.** [firmware.h](firmware.h) and [playback.c](playback.c)
+  adapt the view constants and Fn and Movie playback checks from
+  [Gallery Touch at fd9ccbf](https://github.com/reproducepark/sony-a7c-open-plugin/tree/fd9ccbf242cd556138d16186c7a4825ee84169a7/experimental/gallery_touch_fw200).
+  The photo layout, geometry, file helpers and
   synthetic Exif generator come from the contributor's Shooting Tools prototype.
 - **Build tools.** The external Prism loader SDK provides the linker script
   and SMOD v2 packer under the [MIT License](https://github.com/AlphaPrism-dev/prism-loader/blob/9db8837e238831e6dcabfca34293832d643fb744/LICENSE)
@@ -166,7 +197,7 @@ For noncommercial redistribution, use the following command after the build.
 python3 release.py build/staged --with-notices
 ```
 
-Share `PlaybackAF-ILCE7C-FW200-with-notices.zip` intact. It includes the
+Share `PlaybackAF-ILCE7C-FW200-R2-with-notices.zip` intact. It includes the
 same module, the project's [PolyForm Noncommercial 1.0.0 license](../../LICENSE),
 [NOTICE](../../NOTICE), [third-party credits](../../THIRD_PARTY_NOTICES.md)
 and a package-specific `MANIFEST.sha256`. Only the module goes on the SD card.

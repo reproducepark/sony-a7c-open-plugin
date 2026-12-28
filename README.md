@@ -188,7 +188,7 @@
 | --- | --- | --- | --- |
 | **`OpenGate32.mod`** | `jerry / @jbera123` (MIT)<br>`optional-mods.zip`（中/英双版） | 4K 24p NTSC 4000 行全高 3:2 开放式取景 + SAR 27:32 + `tkhd` 3840×2560 | 仅限 **4K 24p NTSC**，须在**全幅拍照档**操作；暖关机前若未关闭，下次开机**勿直接按录制**，先切全幅拍照档点一次显示 `OFF(130)` 还原。详见 [`README`](experimental/open_gate_fw200/README.md)。 |
 | **`SoftSkinMenu.mod`** | `@reproducepark` (PR #5)<br>`optional-mods.zip`（`288 B`） | 解锁相机设置 1 第 `14/14` 页「柔肤效果」隐藏菜单（仅影响静态 JPG） | 首次开启后须退出并重开 `MENU` 才显示；**移除插件前务必先在菜单将柔肤设回「关」**。详见 [`README`](experimental/soft_skin_menu_fw200/README.md)。 |
-| **[`PlaybackAF.mod`](experimental/playback_af_fw200/PlaybackAF.mod)** | `@reproducepark` (PR #24)<br>独立实验（6,612 B，不入 Release ZIP） | 在 LCD 单张回放 JPG 或 ARW 时，标出相机记录的对焦位置 | **仅限初代 α7C FW 2.00**，默认**关**。相机可能用画面中心作为替代位置。详见[安装与限制](experimental/playback_af_fw200/README.md#中文速查)。 |
+| **[`PlaybackAF.mod`](experimental/playback_af_fw200/PlaybackAF.mod)** | `@reproducepark` (PR #24)<br>独立实验（6,708 B，不入 Release ZIP） | 在 LCD 单张回放 JPG 或 ARW 时，标出相机记录的对焦位置 | **仅限初代 α7C FW 2.00**，默认**关**。相机可能用画面中心作为替代位置。详见[安装与限制](experimental/playback_af_fw200/README.md#中文速查)。 |
 | **[`NativeT.mod`](experimental/remote_transfer_fw200/NativeT.mod)** | `@reproducepark` (PR #12)<br>独立实验（不入 Release ZIP） | 同 USB 会话遥控相机并读取 SD 卡文件（需配套 `CrSdkControlMode_RemoteTransfer` 应用） | 先备份存储卡；默认**关**且切换写回自身文件；冷启动后先开/关一次 `MENU` 再连 USB，切换前断开 USB。详见 [`README`](experimental/remote_transfer_fw200/README.md#setup-and-removal)。 |
 
 ---

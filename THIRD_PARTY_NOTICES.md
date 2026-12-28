@@ -40,7 +40,7 @@
 7. **社区生态与可选贡献致谢**：
    - **`CardPick`（导片）**：[`niubima948-ctrl/CardPick`](https://github.com/niubima948-ctrl/CardPick) — 由 **[@niubima948-ctrl](https://github.com/niubima948-ctrl)** 开发（**PolyForm Noncommercial 1.0.0**，严格非商用，外部独立 Android 配套工具，不随本包分发）。
    - **`SoftSkinMenu.mod`（柔肤菜单解锁，PR #5）**：由 **[@reproducepark](https://github.com/reproducepark)** 贡献（按本仓库 **PolyForm Noncommercial 1.0.0** 作为可选插件收录于 `optional-mods.zip`）。
-   - **`PlaybackAF.mod`（回放对焦位置，PR #24）** 由 **[@reproducepark](https://github.com/reproducepark)** 贡献。回放视图常量取自 [Gallery Touch 的早期版本](https://github.com/reproducepark/sony-a7c-open-plugin/blob/5115568fe3ace89cada9232e6ad4cecb2388dcce/experimental/gallery_touch_fw200/firmware.h)，图像坐标换算、文件路径检查和测试数据生成器改自其 Shooting Tools 原型。上表列出功能参考、标签定义与构建工具的来源。
+   - **`PlaybackAF.mod`（回放对焦位置，PR #24）** 由 **[@reproducepark](https://github.com/reproducepark)** 贡献。回放视图常量和 Fn 菜单、视频档下的照片回放判断改自 [Gallery Touch（PR #20）](https://github.com/reproducepark/sony-a7c-open-plugin/tree/fd9ccbf242cd556138d16186c7a4825ee84169a7/experimental/gallery_touch_fw200)，图像坐标换算、文件路径检查和测试数据生成器改自其 Shooting Tools 原型。上表列出功能参考、标签定义与构建工具的来源。
 
 ```text
 Permission is hereby granted, free of charge, to any person obtaining a copy
