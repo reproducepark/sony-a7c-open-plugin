@@ -19,7 +19,9 @@
 
 /* libObj.so */
 #define GT_DISPATCH           0x061cdb4
+#define GT_ZOOM_SCALE         0x01589ca
 #define GT_QUEUE_GET          0x061cb1c
+#define GT_PANEL_SAMPLE       0x08b12a2
 #define GT_CALIBRATED         0x08bb3b4
 #define GT_MOUSE_HANDLERS     0x13adfd8
 #define GT_QUEUE_DEPTH        0x1453830
@@ -60,6 +62,13 @@
 #define GT_TOUCH_SETTING      0x05568e1
 #define GT_TOUCH_POS_VT       0x0b727a8
 #define GT_TOUCH_POSITION     0x08056c5
+
+/* The double-tap case in PAS_TouchPosition and the construction of
+ * the opening ViewZoomPb request. GT_ADD_PARAM_ARM is an ARM PLT entry. */
+#define GT_DOUBLE_CASE        0x0805aa8
+#define GT_ZOOM_INIT          0x086943c
+#define GT_INT_VT             0x0b07a80
+#define GT_ADD_PARAM_ARM      0x0185ea8
 
 /* viewUnified3.so */
 #define GT_VIEW3_METHOD       0x00282db
@@ -105,7 +114,7 @@
 #define GT_PROTECT_REFRESH    0x004d37d
 #define GT_PROTECT_UPDATE     0x004b8fd
 
-/* RLC1 reference bases only. The v1.0 SD loader rebases these five words
+/* RLC1 reference bases only. The v1.0 SD loader rebases these eight words
  * and each guarded hook on scan. See reference_layout_200.txt. */
 #define GT_REF_OBJ  0x20000000
 #define GT_REF_VIEW 0x155e6000

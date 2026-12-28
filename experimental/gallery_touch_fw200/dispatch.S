@@ -50,6 +50,85 @@ gt_input:
     ldr.w   pc, gt_input_resume
 .size gt_input, .-gt_input
 
+/* Only the event-20 case reaches this site. Unwind the original
+ * PAS_TouchPosition frame before forwarding or ignoring this action.
+ * Neither the input queue nor the button state is changed here. */
+.balign 4
+.global gt_double_case
+.hidden gt_double_case
+.thumb_func
+.type gt_double_case, %function
+gt_double_case:
+    mov     r0, r4
+    ldr     r1, [r4, #0x5c0]
+    mov     r2, r5
+    pop     {r4, r5, r6, r7, r8, lr}
+    b.w     gt_double
+.size gt_double_case, .-gt_double_case
+
+/* ViewZoomPb already owns a non-null list (r8) and mode (r5).
+ * r6 is Sony's optional explicit rate. Rejoin before its original test. */
+.balign 4
+.global gt_zoom_init
+.hidden gt_zoom_init
+.thumb_func
+.type gt_zoom_init, %function
+gt_zoom_init:
+    mov     r0, r4
+    mov     r1, r8
+    mov     r2, r5
+    mov     r3, r6
+    bl      gt_initial
+    ldr.w   pc, gt_zoom_resume
+.size gt_zoom_init, .-gt_zoom_init
+
+/* InfraTp has converted the point to LCD pixels. Read it before
+ * duplicate releases are discarded. Restore the exact semaphore call
+ * and slot, including paths unrelated to the gallery. */
+.balign 4
+.global gt_panel
+.hidden gt_panel
+.thumb_func
+.type gt_panel, %function
+gt_panel:
+    push    {r0, r1, r2, r3, ip, lr}
+    mov     r0, r4
+    add.w   r1, r7, #64
+    bl      gt_panel_sample
+    pop     {r0, r1, r2, r3, ip, lr}
+    ldr     r3, [r7, #76]
+    mov.w   r1, #-1
+    movw    r0, #0x80cf
+    movt    r0, #0x007b
+    and.w   r3, r3, #15
+    str     r3, [r7, #100]
+    ldr.w   pc, gt_panel_resume
+.size gt_panel, .-gt_panel
+
+/* Sony has finished the magnification calculation. Only the local
+ * 18-byte scale record is used here. Replay the original argument
+ * copies exactly before the native clipping and rendering path. */
+.balign 4
+.global gt_scale
+.hidden gt_scale
+.thumb_func
+.type gt_scale, %function
+gt_scale:
+    push    {ip, lr}
+    add.w   r0, r7, #0x84
+    ldrb    r1, [r7, #0xab]
+    ldrb    r2, [r7, #0xaa]
+    bl      gt_apply_scale
+    pop     {ip, lr}
+    ldrh    r3, [r7, #0x8e]
+    str     r3, [r7, #0x18]
+    ldm     r5!, {r0, r1, r2, r3}
+    stm     r6!, {r0, r1, r2, r3}
+    ldm     r5!, {r0, r1, r2, r3}
+    stm     r6!, {r0, r1, r2, r3}
+    ldr.w   pc, gt_scale_resume
+.size gt_scale, .-gt_scale
+
 .macro resolved_word name, value=0
     .balign 4
     .global \name
@@ -65,4 +144,7 @@ resolved_word gt_resume, (GT_REF_OBJ + GT_DISPATCH + 17)
 resolved_word gt_obj, GT_REF_OBJ
 resolved_word gt_view, GT_REF_VIEW
 resolved_word gt_input_resume, (GT_REF_OBJ + GT_CALIBRATED + 17)
+resolved_word gt_zoom_resume, (GT_REF_VIEW + GT_ZOOM_INIT + 13)
+resolved_word gt_panel_resume, (GT_REF_OBJ + GT_PANEL_SAMPLE + 15)
+resolved_word gt_scale_resume, (GT_REF_OBJ + GT_ZOOM_SCALE + 15)
 .section .note.GNU-stack,"",%progbits

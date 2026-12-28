@@ -492,7 +492,7 @@ class Gestures(unittest.TestCase):
                        "reversal", "column", "different_widget", "second_landing"):
             with self.subTest(action=action):
                 m = self.boot()
-                m.index(3, selected=0)
+                m.index(3, selected=0, row_swipe=True)
                 m.raw(1, 329, 383)
                 m.clock += 130
                 m.raw(SLIDE, 329, 314)
@@ -704,7 +704,7 @@ class Gestures(unittest.TestCase):
                     row = 0 if direction > 0 else side - 1
                     y = 89 if direction > 0 else 383
                     key = UP if direction > 0 else DOWN
-                    m.index(side, selected=row * side + 1)
+                    m.index(side, selected=row * side + 1, row_swipe=True)
                     m.raw(1, 329, y)
                     for j in range(4):
                         m.clock += 260
@@ -720,7 +720,7 @@ class Gestures(unittest.TestCase):
     def test_center_and_reverse_scroll(self):
         for side in (3, 5):
             m = self.boot()
-            m.index(side, selected=1)
+            m.index(side, selected=1, row_swipe=True)
             m.raw(1, 335, 240)
             for y in (224, 208, 192, 176):
                 m.clock += 45
@@ -739,7 +739,7 @@ class Gestures(unittest.TestCase):
         for reason in ("busy", "no_change", "different_column", "wrong_line", "moved_twice",
                        "changed_grid", "dialog", "off", "too_long"):
             m = self.boot()
-            m.index(3, selected=0)
+            m.index(3, selected=0, row_swipe=True)
             m.raw(1, 329, 383)
             m.clock += 130
             m.raw(SLIDE, 329, 314)
@@ -768,7 +768,7 @@ class Gestures(unittest.TestCase):
             self.assertEqual(m.keys, [DOWN], reason)
 
     def flick(self, m, *, start=1, wait=10):
-        m.index(5, selected=start)
+        m.index(5, selected=start, row_swipe=True)
         m.raw(1, 329, 383)
         for y in (318, 252, 190, 120):
             m.clock += 32
