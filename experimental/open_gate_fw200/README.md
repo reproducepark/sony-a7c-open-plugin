@@ -9,7 +9,7 @@
 
 ## 为什么是「可选进阶插件」？
 
-`OpenGate32.mod` 在 **4K 24p NTSC** 下读出完整 3:2 传感器高度（4000 行）并压入 `3840×2160` 画面，同时提供背屏 3:2 预览、H.264 `SAR 27:32` 标记与 MP4 `tkhd` `3840×2560` 显示尺寸信息。由于它对**拍摄模式切换顺序**与**暖关机恢复**有明确的操作要求，因此自 `v1.0` 起不默认打包进 `sd-boot.zip` / `all-mods` 中，而是与 `SoftSkinMenu.mod` 一起收录在独立的 **`a7c-open-plugin-v1.0.1-optional-mods.zip`** 中，供有 3:2 开放式取景录像需求的用户按需安装。
+`OpenGate32.mod` 在 **4K 24p NTSC** 下读出完整 3:2 传感器高度（4000 行）并压入 `3840×2160` 画面，同时提供背屏 3:2 预览、H.264 `SAR 27:32` 标记与 MP4 `tkhd` `3840×2560` 显示尺寸信息。由于它对**拍摄模式切换顺序**与**暖关机恢复**有明确的操作要求，因此不默认打包进 `sd-boot` / `all-mods` 中；请先完整阅读下方全部必读规则，再于**本页最底部**直接下载对应语言版本的 `OpenGate32.mod`。
 
 ---
 
@@ -17,9 +17,9 @@
 
 无需重装机身引导壳、无需连接 USB。在相机**关机**状态下：
 
-1. 解压 `a7c-open-plugin-v1.0.1-optional-mods.zip`，在 `OpenGate32/` 中二选一：
-   - **中文版状态提示**：`OpenGate32/zh/mods/OpenGate32.mod`（`7,036 B`，SHA-256 `ece9dd1d58488da03de7d7191b29a6c252a349f0f43d0412cb7ebf5114674e0b`）
-   - **英文版状态提示**：`OpenGate32/en/mods/OpenGate32.mod`（`7,020 B`，SHA-256 `0aabebf44edd8f039ca95a49df43d16df94758dd70c2f22247b1329bd8fe5fe4`）
+1. 在**本页最底部**「我已阅读上述全部注意事项 · 直接下载」处，根据需要二选一下载：
+   - **中文版状态提示**：`zh/OpenGate32.mod`（`7,036 B`，SHA-256 `ece9dd1d58488da03de7d7191b29a6c252a349f0f43d0412cb7ebf5114674e0b`）
+   - **英文版状态提示**：`en/OpenGate32.mod`（`7,020 B`，SHA-256 `0aabebf44edd8f039ca95a49df43d16df94758dd70c2f22247b1329bd8fe5fe4`）
 2. 将所选的 **`OpenGate32.mod`** 拷贝到 SD 卡 **`SD:/mods/OpenGate32.mod`**（与现有插件同目录，不要同时放两份）。
 3. 安全弹出 SD 卡并插回相机 → **拔出电池静置 30 秒以上再装回开机** → 等待 10～20 秒，在 `MENU` 第 7 页 `Mods` 中即可看到 **`OpenGate 3:2`**。
 
@@ -76,7 +76,7 @@
 
 ## Why Is This an Optional Advanced Mod?
 
-`OpenGate32.mod` reads out the full 3:2 sensor height (4000 lines) in **4K 24p NTSC** squeezed into `3840×2160`, providing 3:2 rear LCD preview, H.264 `SAR 27:32` signaling, and an MP4 `tkhd` `3840×2560` display matrix header. Because it requires a specific **mode-switching sequence** and **warm power-cycle recovery discipline**, it is NOT bundled in the default `sd-boot` or `all-mods` packs starting in `v1.0`. It is shipped in the standalone **`a7c-open-plugin-v1.0.1-optional-mods.zip`** archive alongside `SoftSkinMenu.mod`.
+`OpenGate32.mod` reads out the full 3:2 sensor height (4000 lines) in **4K 24p NTSC** squeezed into `3840×2160`, providing 3:2 rear LCD preview, H.264 `SAR 27:32` signaling, and an MP4 `tkhd` `3840×2560` display matrix header. Because it requires a specific **mode-switching sequence** and **warm power-cycle recovery discipline**, it is NOT bundled in the default `sd-boot` or `all-mods` packs. Please read all rules below first, then use the direct download links at the **very bottom of this page**.
 
 ---
 
@@ -84,9 +84,9 @@
 
 No USB session or boot-shell reinstall is required. With the camera **powered OFF**:
 
-1. Extract `a7c-open-plugin-v1.0.1-optional-mods.zip` and choose ONE build under `OpenGate32/`:
-   - **English status bar**: `OpenGate32/en/mods/OpenGate32.mod` (`7,020 B`, SHA-256 `0aabebf44edd8f039ca95a49df43d16df94758dd70c2f22247b1329bd8fe5fe4`)
-   - **Chinese status bar**: `OpenGate32/zh/mods/OpenGate32.mod` (`7,036 B`, SHA-256 `ece9dd1d58488da03de7d7191b29a6c252a349f0f43d0412cb7ebf5114674e0b`)
+1. Scroll to the **very bottom of this page** and download ONE build:
+   - **English status bar**: `en/OpenGate32.mod` (`7,020 B`, SHA-256 `0aabebf44edd8f039ca95a49df43d16df94758dd70c2f22247b1329bd8fe5fe4`)
+   - **Chinese status bar**: `zh/OpenGate32.mod` (`7,036 B`, SHA-256 `ece9dd1d58488da03de7d7191b29a6c252a349f0f43d0412cb7ebf5114674e0b`)
 2. Copy the chosen **`OpenGate32.mod`** to **`SD:/mods/OpenGate32.mod`** (do not copy both).
 3. Eject safely, insert the SD card into the camera, **pull the battery for `>= 30s`**, power ON, wait 10–20s, and open `MENU` → tab 7 **`Mods`** → **`OpenGate 3:2`**.
 
@@ -134,3 +134,18 @@ No USB session or boot-shell reinstall is required. With the camera **powered OF
 
 - Contributed by `jerry` (`@jbera123`), hardened with project maintainers.
 - Clean-Room **MIT License** — retains attribution to `jerry / jbera123`, `ivica00/bionz-x-research`, and `AlphaPrism-dev/prism-mods` (`14965ae2`).
+
+---
+
+## ⬇️ 我已阅读上述全部注意事项 · 直接下载 / I Have Read All Notices Above · Direct Download
+
+> [!WARNING]
+> 下载即表示你已知晓：**仅限 ILCE-7C FW `2.00` + 4K 24p NTSC**，仅在**全画幅拍照实时取景**下切换；暖关机前若未关闭，下次开机**不要直接按录制**，先切全幅拍照档点一次显示 `OFF(130)` 还原。  
+> By downloading, you confirm **ILCE-7C FW `2.00` + 4K 24p NTSC ONLY**, toggle only in **Full-Frame photo Live-View**, and recover warm power-cycles with one click (`OFF(130)`) before recording.
+
+| 版本 / Variant | 直接下载链接 / Direct Download | 字节数 / Size | SHA-256 |
+| --- | --- | ---: | --- |
+| **中文状态提示 (ZH)** | [**下载 `OpenGate32.mod`（中文版）**](https://github.com/waisiwei17/sony-a7c-open-plugin/raw/main/experimental/open_gate_fw200/zh/OpenGate32.mod) | `7,036 B` | `ece9dd1d58488da03de7d7191b29a6c252a349f0f43d0412cb7ebf5114674e0b` |
+| **English Status (EN)** | [**Download `OpenGate32.mod` (English)**](https://github.com/waisiwei17/sony-a7c-open-plugin/raw/main/experimental/open_gate_fw200/en/OpenGate32.mod) | `7,020 B` | `0aabebf44edd8f039ca95a49df43d16df94758dd70c2f22247b1329bd8fe5fe4` |
+
+*(请二选一放入 `SD:/mods/OpenGate32.mod`，不要同时放两份；放好后拔电池静置 ≥ 30 秒冷启。)*

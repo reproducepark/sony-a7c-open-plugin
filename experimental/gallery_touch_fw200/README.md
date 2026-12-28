@@ -1,5 +1,8 @@
 # Gallery Touch for α7C FW 2.00
 
+> **v1.2.0 Status**: Promoted to a **default pre-installed core plugin** in `sd-boot` / `all-mods` / `update-only` (contributed by `@reproducepark`, PR #20). It still starts **OFF** by default — enable it under `MENU → Mods → Gallery Touch → Mod Status → ON` when needed.  
+> **v1.2.0 说明**：已自 `v1.2.0` 起纳入默认核心插件（随 `sd-boot` / `all-mods` / `update-only` 自动预装，致谢 `@reproducepark` PR #20），默认仍为 **关闭（OFF）**，按需在 `Mods` 页开启即可。
+
 [GalleryTouch.mod](GalleryTouch.mod) lets you browse photos, select thumbnails
 and zoom by touch on the **original Sony α7C (ILCE-7C) running firmware 2.00**.
 It uses Sony's playback screens and zoom levels. It starts **OFF** and can

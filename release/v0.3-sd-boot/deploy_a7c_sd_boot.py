@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Standalone Fail-Closed SD-Boot Deployer & Uninstaller — Sony ILCE-7C (FW 2.00) v1.1.0.
+"""Standalone Fail-Closed SD-Boot Deployer & Uninstaller — Sony ILCE-7C (FW 2.00) v1.2.0.
 
 ZERO external repository dependencies: only requires Python 3.10+, ./vendor_usb/, ./payloads/,
 ./sd_card_files/, and `pip install -r requirements.txt` (pyusb, libusb-package, pycryptodomex).
@@ -10,7 +10,7 @@ Safety invariants (fail-closed):
   2. Double /version.txt == 39119_05.2021111501 firmware lock before any USB shell action.
   3. Third-party persistent mod conflict guard (exit code 3): aborts before modifying anything if
      unknown lines exist in /etc/ld.so.preload or if /setting/zvc/zvc-boot.sh is present.
-  4. Exact SHA-256 + byte-length verification on all 14 local payloads (6 boot + 8 SD files, ZH or EN).
+  4. Exact SHA-256 + byte-length verification on all 17 local payloads (6 boot + 11 SD files, ZH or EN).
   5. Single persistent, single-threaded USB Service Mode session with FileControl readback verify.
   6. 100% reversible: SD card root empty file `A7C_OFF` bypasses plugins temporarily, or
      `--mode uninstall` cleanly removes /etc/ld.so.preload entry and /setting/a7c_boot/.
@@ -114,7 +114,7 @@ class SdFileSpec:
     expected_sha256: str
 
 
-# Locked Stage 2.3.2 Boot Shell payloads (6 files, 73,392 B total)
+# Locked Stage 2.3.2 Boot Shell payloads (6 files, 74,148 B total)
 BOOT_SHELL_ARTIFACTS: tuple[BootArtifactSpec, ...] = (
     BootArtifactSpec(
         rel_src="payloads/boot_shell/a7c_preload.so",
@@ -155,12 +155,12 @@ BOOT_SHELL_ARTIFACTS: tuple[BootArtifactSpec, ...] = (
         rel_src="payloads/boot_shell/zvc_fl4.ko",
         camera_dest="/setting/a7c_boot/zvc_fl4.ko",
         mode="644",
-        expected_bytes=16484,
-        expected_sha256="a23c4f37b155d77d8766ea62cc37d7426e9dfe2eb96935c22e8c1854d76da498",
+        expected_bytes=17240,
+        expected_sha256="926b41bee189d40c7af9f9ca140e7ab7140921b1890e10dcaebfa47b185d2e2f",
     ),
 )
 
-# Locked default ZH SD card payloads (8 files, 198,556 B total; 7 core .mod = 174,816 B <= 600 KiB limit)
+# Locked default ZH SD card payloads (11 files, 221,528 B total; 10 core .mod = 197,788 B <= 600 KiB limit)
 SD_CARD_ARTIFACTS: tuple[SdFileSpec, ...] = (
     SdFileSpec(
         rel_src="sd_card_files/mods/MenuTouchFull.mod",
@@ -177,8 +177,8 @@ SD_CARD_ARTIFACTS: tuple[SdFileSpec, ...] = (
     SdFileSpec(
         rel_src="sd_card_files/mods/AspectCrop.mod",
         sd_rel_dest="mods/AspectCrop.mod",
-        expected_bytes=28188,
-        expected_sha256="d9bd69c027245e86271eb5cddf86129ca6fe200f8ca5715c6b4659ba6d9da15d",
+        expected_bytes=30040,
+        expected_sha256="d9bcacdd3b9f1ae65b0165c9ef77523a28c2e30da6bd11905607ee56a546a891",
     ),
     SdFileSpec(
         rel_src="sd_card_files/mods/ShutterSound.mod",
@@ -205,6 +205,24 @@ SD_CARD_ARTIFACTS: tuple[SdFileSpec, ...] = (
         expected_sha256="54cfbcd0454eed68bb252d1d2b5fa781d76592aee4adbe2c7d9aa4c60e025132",
     ),
     SdFileSpec(
+        rel_src="sd_card_files/mods/RecTally.mod",
+        sd_rel_dest="mods/RecTally.mod",
+        expected_bytes=2504,
+        expected_sha256="2562aa1e2d24d64a1d79a9319852b019b66837614610fa9feca833a87383e9af",
+    ),
+    SdFileSpec(
+        rel_src="sd_card_files/mods/HistLevel.mod",
+        sd_rel_dest="mods/HistLevel.mod",
+        expected_bytes=4420,
+        expected_sha256="aa558d1ade2028ee7292c68ac381ff175765406ef45529610f82bb8f8686426c",
+    ),
+    SdFileSpec(
+        rel_src="sd_card_files/mods/GalleryTouch.mod",
+        sd_rel_dest="mods/GalleryTouch.mod",
+        expected_bytes=14196,
+        expected_sha256="98a194f06906a2c8a590f45a227f3f584ce97dba7f54983e4b3975bd55be8649",
+    ),
+    SdFileSpec(
         rel_src="sd_card_files/ZVC/a7c_extra_11.bin",
         sd_rel_dest="ZVC/a7c_extra_11.bin",
         expected_bytes=23740,
@@ -212,7 +230,7 @@ SD_CARD_ARTIFACTS: tuple[SdFileSpec, ...] = (
     ),
 )
 
-# Locked EN SD card payloads (8 files, 197,816 B total; 7 core .mod = 174,076 B <= 600 KiB limit)
+# Locked EN SD card payloads (11 files, 220,832 B total; 10 core .mod = 197,092 B <= 600 KiB limit)
 SD_CARD_ARTIFACTS_EN: tuple[SdFileSpec, ...] = (
     SdFileSpec(
         rel_src="sd_card_files/mods/MenuTouchFull.mod",
@@ -229,8 +247,8 @@ SD_CARD_ARTIFACTS_EN: tuple[SdFileSpec, ...] = (
     SdFileSpec(
         rel_src="sd_card_files/mods/AspectCrop.mod",
         sd_rel_dest="mods/AspectCrop.mod",
-        expected_bytes=28100,
-        expected_sha256="32d92b4cb3c8a0686dbbd822cca0193d2a0b80277f2ebd4ac1c0bf3d0500c8a3",
+        expected_bytes=30000,
+        expected_sha256="2205ec854c15c5def4a232e251a8f535ad4bf9377ca102a1b2291c370a5fd575",
     ),
     SdFileSpec(
         rel_src="sd_card_files/mods/ShutterSound.mod",
@@ -255,6 +273,24 @@ SD_CARD_ARTIFACTS_EN: tuple[SdFileSpec, ...] = (
         sd_rel_dest="mods/FocusBracket.mod",
         expected_bytes=35340,
         expected_sha256="add5a08c2b7b2d02c3047fb0fa13b321d298d1759a116248255cf039773dc258",
+    ),
+    SdFileSpec(
+        rel_src="sd_card_files/mods/RecTally.mod",
+        sd_rel_dest="mods/RecTally.mod",
+        expected_bytes=2504,
+        expected_sha256="702628fc3e935689565466eadcaffd14fe76f524ccfc05850320103b9a750083",
+    ),
+    SdFileSpec(
+        rel_src="sd_card_files/mods/HistLevel.mod",
+        sd_rel_dest="mods/HistLevel.mod",
+        expected_bytes=4416,
+        expected_sha256="bb0d6251222d6eefaf2a3daaf01cad560a4beb428298cb8c57ae2f4e2e023b83",
+    ),
+    SdFileSpec(
+        rel_src="sd_card_files/mods/GalleryTouch.mod",
+        sd_rel_dest="mods/GalleryTouch.mod",
+        expected_bytes=14196,
+        expected_sha256="98a194f06906a2c8a590f45a227f3f584ce97dba7f54983e4b3975bd55be8649",
     ),
     SdFileSpec(
         rel_src="sd_card_files/ZVC/a7c_extra_11.bin",
@@ -948,7 +984,7 @@ def run_session(
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
-        description="Sony ILCE-7C (FW 2.00) SD-Boot Standalone Deployer & Uninstaller (v1.1.0)"
+        description="Sony ILCE-7C (FW 2.00) SD-Boot Standalone Deployer & Uninstaller (v1.2.0)"
     )
     ap.add_argument(
         "--mode",

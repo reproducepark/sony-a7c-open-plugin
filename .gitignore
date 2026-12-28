@@ -23,10 +23,10 @@ __pycache__/
 *.h
 *.S
 *.ld
-!experimental/gallery_touch_fw200/*.h
-!experimental/gallery_touch_fw200/dispatch.S
 !experimental/remote_transfer_fw200/*.h
 !experimental/remote_transfer_fw200/native_t.ld
+!experimental/gallery_touch_fw200/*.h
+!experimental/gallery_touch_fw200/dispatch.S
 *.dcp
 *.ARW
 *.arw
