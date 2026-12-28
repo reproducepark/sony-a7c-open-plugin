@@ -4,7 +4,8 @@
 recorded in an original JPG or ARW. It runs on the built-in LCD during
 single-photo playback on **ILCE-7C firmware 2.00** (`39119_05.2021111501`)
 with the [v1.1.0 SD loader](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/v1.1.0/README_EN.md).
-It starts **OFF**. The camera buttons are sufficient. Gallery Touch is optional.
+It starts **OFF**. The camera buttons are sufficient. You can build and use
+Playback AF without [Gallery Touch (PR #20)](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20).
 See [credits and redistribution](#credits-and-redistribution) before sharing the file.
 
 | Green, upper left | Yellow, lower right |
@@ -45,7 +46,8 @@ and reopen the menu if necessary. This behavior is unconfirmed on hardware.
 仅限初代 α7C（ILCE-7C）固件 **2.00**，需已安装 v1.1.0 SD 加载器。
 备份卡内文件，断开 USB，关机并等读写灯熄灭，取下电池至少 30 秒。
 用读卡器将 [`PlaybackAF.mod`](PlaybackAF.mod) 放入 `SD:/mods/`，保留原有文件。
-安全弹出后插卡、装回电池并开机。插件默认关闭，无需安装 Gallery Touch。
+安全弹出后插卡、装回电池并开机。插件默认关闭，编译和使用均不依赖
+[Gallery Touch（PR #20）](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20)。
 
 进入 **Mods → Playback AF → Mod Status → ON**，用 **Frame color** 选择绿色或黄色。
 竖拍照片若横向显示，选 **Rotation → Unrotated**。用中键选 **`< Back`** 返回
@@ -89,6 +91,10 @@ ILCE-7C with FW 2.00. The detailed scenarios below were checked offline.
   v1.1.0 modules present with only Playback AF active, and Playback AF active
   alongside Gallery Touch and Menu Touch Full. All 32 original photos
   retained their names, sizes and contents in each run.
+- A repeat emulator run used [Gallery Touch at 6f60f95](https://github.com/reproducepark/sony-a7c-open-plugin/tree/6f60f95a5f401e36ae440f19e2344114bbf13bb3/experimental/gallery_touch_fw200)
+  from PR #20 with Menu Touch Full. The marker followed swipes, disappeared
+  on a photo without coordinates, in the index, in zoom and in live view,
+  and returned in single-photo playback. All 32 photos were unchanged.
 - The packaged ARM decoder was checked against the
   [ExifTool sample JPEG](https://exiftool.org/sample_images.html) and
   [raw.pixls.us](https://raw.pixls.us/) ARW samples 4144 and 4145.

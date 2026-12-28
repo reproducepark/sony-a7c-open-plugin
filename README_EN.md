@@ -188,7 +188,7 @@ Extract **`sd-boot-en.zip`** (or `sd-boot.zip`) and send this prompt to your AI 
 | --- | --- | --- | --- |
 | **`OpenGate32.mod`** | `jerry / @jbera123` (MIT)<br>`optional-mods.zip` (EN & ZH) | 4K 24p NTSC 4000-line 3:2 Open Gate + SAR 27:32 + `tkhd` 3840×2560 | **4K 24p NTSC ONLY**; toggle in **Full-Frame photo Live-View**. If powered off while ON, do **not** hit Record — switch to FF photo and click once (`OFF(130)` restores stock). See [`README`](experimental/open_gate_fw200/README.md). |
 | **`SoftSkinMenu.mod`** | `@reproducepark` (PR #5)<br>`optional-mods.zip` (`288 B`) | Unlocks hidden Soft Skin Effect at Camera Settings 1 (14/14), still JPEGs only | Exit and reopen `MENU` once after enabling; **set Soft Skin back to `Off` before removing this mod**. See [`README`](experimental/soft_skin_menu_fw200/README.md). |
-| **[`PlaybackAF.mod`](experimental/playback_af_fw200/PlaybackAF.mod)** | `@reproducepark`<br>Standalone (outside release ZIPs) | Marks the recorded focus position on the LCD during single-photo JPG or ARW playback | **ILCE-7C FW 2.00 only.** Starts **OFF**. The camera may record the center as a fallback. See [setup and limits](experimental/playback_af_fw200/README.md). |
+| **[`PlaybackAF.mod`](experimental/playback_af_fw200/PlaybackAF.mod)** | `@reproducepark` (PR #24)<br>Standalone (6,612 B, outside release ZIPs) | Marks the recorded focus position on the LCD during single-photo JPG or ARW playback | **ILCE-7C FW 2.00 only.** Starts **OFF**. The camera may record the center as a fallback. See [setup and limits](experimental/playback_af_fw200/README.md). |
 | **[`NativeT.mod`](experimental/remote_transfer_fw200/NativeT.mod)** | `@reproducepark` (PR #12)<br>Standalone (outside ZIPs) | Control camera & read SD files in one USB session (`CrSdkControlMode_RemoteTransfer`) | Back up card first; starts **OFF** and saves to its own file; open/close `MENU` once after cold boot before USB; unplug USB before toggling. See [`README`](experimental/remote_transfer_fw200/README.md#setup-and-removal). |
 
 ---
@@ -225,7 +225,7 @@ Extract **`sd-boot-en.zip`** (or `sd-boot.zip`) and send this prompt to your AI 
 │   └── assets/                  # Hero SVGs & 4 EXIF-free look boards
 ├── experimental/
 │   ├── open_gate_fw200/         # OpenGate32.mod (EN/ZH + bilingual docs)
-│   ├── playback_af_fw200/       # PlaybackAF.mod (recorded focus position)
+│   ├── playback_af_fw200/       # PlaybackAF.mod (recorded focus position, PR #24)
 │   ├── remote_transfer_fw200/   # NativeT.mod (standalone experiment)
 │   └── soft_skin_menu_fw200/    # SoftSkinMenu.mod (PR #5)
 └── release/
