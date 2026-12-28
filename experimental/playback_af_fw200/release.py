@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parent
 BUILD = ROOT / "build"
 MODULE = "PlaybackAF.mod"
 ENTRY = "mods/" + MODULE
-ARCHIVE = "PlaybackAF-ILCE7C-FW200-R2.zip"
-SHARE_ARCHIVE = "PlaybackAF-ILCE7C-FW200-R2-with-notices.zip"
+ARCHIVE = "PlaybackAF-ILCE7C-FW200-R3.zip"
+SHARE_ARCHIVE = "PlaybackAF-ILCE7C-FW200-R3-with-notices.zip"
 
 
 def ensure(ok, reason):

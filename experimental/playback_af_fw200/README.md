@@ -8,9 +8,9 @@ It starts **OFF**. The camera buttons are sufficient. You can build and use
 Playback AF without [Gallery Touch (PR #20)](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20).
 See [credits and redistribution](#credits-and-redistribution) before sharing the file.
 
-**R2 is awaiting a camera retest.** The earlier build worked on the contributor's
-camera. In the FW 2.00 emulator its marker could disappear after opening Fn or
-turning the mode dial to Movie. R2 fixes both playback checks.
+**R3 is awaiting a camera test.** The new **Follow Camera** option moves the
+marker when Sony changes the display angle of the current still. R3 retains
+the Fn and Movie-dial playback fixes from R2.
 
 | Green, upper left | Yellow, lower right |
 | --- | --- |
@@ -29,8 +29,8 @@ lower-right marker leaves space for Sony's on-screen text.
    and replace it. Keep only one copy on the card. Keep the existing loader.
    Eject the card safely, insert it, reinstall the battery and power on.
 3. Open **Mods → Playback AF → Mod Status → ON**. Choose **Frame color**
-   (Green or Yellow). Leave **Rotation** at **Use EXIF** unless the camera
-   displays portrait shots sideways, in which case choose **Unrotated**.
+   (Green or Yellow). For live rotation, set the camera's **Playback →
+   Display Rotation → Auto** and the module's **Rotation → Follow Camera**.
    Select **`< Back`** with the center button, then press MENU from Mods.
 4. Press playback and use DISP to show a single full-size photo. Try two
    landscape shots taken with a small focus spot in different places.
@@ -46,23 +46,47 @@ This also occurred with Gallery Touch alone. Returning via **`< Back`**
 first worked in the emulator. Check the displayed format before shooting
 and reopen the menu if necessary. This behavior is unconfirmed on hardware.
 
-## R2 camera checks
+## Rotation
+
+| Playback AF → Rotation | Behavior |
+| --- | --- |
+| **Follow Camera** (default) | Combines recorded orientation with the angle requested by Sony's single-photo view. The same photo can move between landscape and portrait without another card read. |
+| **Unrotated** | Keeps the raw file axes. Use this with Sony's **Display Rotation → Off**. |
+| **Use EXIF** | Keeps the recorded orientation regardless of body movement. Use this with **Display Rotation → Manual** or to compare against R2. |
+
+The module only reads the playback view. It leaves sensor subscriptions,
+image files and Sony settings alone. If the view reports an invalid angle,
+Follow Camera hides the marker until the view is valid again.
+
+## R3 camera checks
 
 Use two original photos that show markers in different places. Start with
 Playback AF alone. Confirm each marker first, then repeat these steps.
 
-1. Return to shooting, open Fn and press Playback without changing a setting.
+1. Select **Auto** and **Follow Camera**. Use a landscape shot and a portrait
+   shot with a distinct off-center subject. Hold the same photo on screen,
+   rotate the body in both directions, then return to landscape. Check that
+   the corners stay on the same subject and leave no trail. Change photos
+   while upright and sideways. Verify that menus still open.
+2. Return to shooting, open Fn and press Playback without changing a setting.
    Check both photos. Repeat after closing Fn and half-pressing the shutter.
-2. From shooting, turn the dial to Movie and wait for standby. Without
+3. From shooting, turn the dial to Movie and wait for standby. Without
    recording, play the same stills. Check that the marker follows each photo.
    Return to shooting, turn the dial to P and check playback again.
-3. Check that zoom, index and live view hide the marker. Switch the module
+4. Check that zoom, index and live view hide the marker. Switch the module
    OFF and confirm the corners disappear. If needed, restore the previous
    file using the shutdown procedure above.
 
 **Movie to P in the emulator.** Returning to P and entering playback produced
 a completely black LCD in both the R2 run and a control run without any
 modules. This sequence still needs a physical camera check.
+
+**Advancing while turned.** In a separate R3 run, arrow keys after a
+simulated turn left the photo counter and display angle stuck. The same
+thing happened with only the virtual orientation input and no Playback AF.
+Continuing to the Movie dial and menu in the R3 run produced a black LCD,
+so that run could not confirm deactivation. Check navigation while turned
+on the camera and stop testing if playback stops responding.
 
 ## 中文速查
 
@@ -72,14 +96,21 @@ modules. This sequence still needs a physical camera check.
 安全弹出后插卡、装回电池并开机。插件默认关闭，编译和使用均不依赖
 [Gallery Touch（PR #20）](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20)。
 
-R2 修复了模拟器中使用 Fn 或切至视频档后回放照片时标记消失的问题，仍待真机复测。
+R3 支持随相机转动更新标记，保留 R2 的 Fn 和视频档回放修复，仍待真机复测。
 升级时请将旧版备份到电脑，再替换同名文件。用两张对焦位置不同的照片，分别在
 打开 Fn 后直接回放、视频档待机时回放、切回 P 档后回放，确认标记跟随照片移动。
 在模拟器中，从视频档切回 P 档后进入回放曾出现全黑画面，不加载任何插件时也能复现。
 该步骤仍需真机确认。
 
 进入 **Mods → Playback AF → Mod Status → ON**，用 **Frame color** 选择绿色或黄色。
-竖拍照片若横向显示，选 **Rotation → Unrotated**。用中键选 **`< Back`** 返回
+将相机的回放显示旋转设为自动，插件 **Rotation** 选 **Follow Camera**（默认）。
+分别用横拍、竖拍的照片，保持单张回放并向两侧转动机身，确认标记跟随原来的主体，
+回正后无残影。侧握时检查能否切换照片并打开菜单。相机关闭旋转时可选
+**Unrotated**，只按照片记录的方向显示时选 **Use EXIF**。
+模拟器中的背景色条不会旋转，仍需实机核对标记和主体是否对齐。
+模拟转动后按方向键时，照片编号和角度有时不再更新，移除 Playback AF 后也能复现。
+继续切换至视频档并打开菜单时出现过黑屏。若真机回放无响应，请停止测试。
+用中键选 **`< Back`** 返回
 Mods 再按 MENU 退出。模拟器中直接按 MENU 退出后切到 S 档，首次选择 RAW 有时
 仍显示 JPEG，请在拍摄前核对。此现象尚未在真机上确认。
 
@@ -113,16 +144,28 @@ Mods 再按 MENU 退出。模拟器中直接按 MENU 退出后切到 S 档，首
 ## Verification
 
 The hardware report applies to the [previous 6,612-byte build](https://github.com/reproducepark/sony-a7c-open-plugin/tree/0a6c50714a750151dae362007d1f218e4910a112/experimental/playback_af_fw200).
-The following checks cover the **6,708-byte R2 build**.
+The following checks cover the **6,948-byte R3 build** unless specified.
 
-- On the FW 2.00 emulator, the marker followed two photos after opening Fn
+- A separate, emulator-only input fixture supplied four body orientations
+  to Sony's input service on FW 2.00. The original single-photo view reported
+  quarter-turns 0 → 3 → 2 → 1 → 0. R2 stayed at the top left. R3 moved
+  through all four expected locations on the same still. The first and last
+  LCD captures matched byte for byte. The emulator's color bars stayed fixed,
+  so alignment with a rotating subject still needs a physical camera.
+- The ARM tests check all eight EXIF directions at all four display angles,
+  portrait ARW and JPG selection, a turn during I/O, and restoration of
+  both LCD surfaces. The emulator input fixture is absent from the package.
+- With only R3 installed and no simulated turns, both stills showed their
+  own markers on the Movie dial. Switching OFF restored the original LCD
+  pixels. All 32 original photos were unchanged.
+- In the R2 emulator checks, the marker followed two photos after opening Fn
   and while the mode dial was set to Movie. The old module hid it in both
   cases. R2 ignores a cached shutter setting and only accepts a recording
   view behind a still when the mode flag and suspended view state agree.
 - With [Gallery Touch at 6f60f95](https://github.com/reproducepark/sony-a7c-open-plugin/tree/6f60f95a5f401e36ae440f19e2344114bbf13bb3/experimental/gallery_touch_fw200)
   and Menu Touch Full enabled, swiping after Fn moved the marker. Index,
   zoom and live view hid it. Single-photo playback restored it.
-- A separate emulator run with the seven English v1.1.0 modules present
+- A separate R2 emulator run with the seven English v1.1.0 modules present
   and only R2 active checked both colors, missing coordinates, histogram
   view and switching OFF. All 32 original photos were unchanged in both runs.
 - The packaged ARM decoder was checked against the
@@ -132,13 +175,14 @@ The following checks cover the **6,708-byte R2 build**.
 
 | File | SHA-256 before use |
 | --- | --- |
-| `PlaybackAF.mod` | `fa107e119c403e62580afb99be8e23121cb12a427a97d8a9661dbaa788c47f64` |
-| `PlaybackAF-ILCE7C-FW200-R2.zip` | `fe65845d17514158a882b1eb527880d7fb2aa635a46671548d812291c5de4ca5` |
+| `PlaybackAF.mod` | `69cd22186f3782c3baa44388a1f87dffa8b260577f087a6f83c7cbc34155cdf5` |
+| `PlaybackAF-ILCE7C-FW200-R3.zip` | `5459ace3acc7da6beb730226c425401362b754e785fb9a9590442831236fc50b` |
+| `PlaybackAF-ILCE7C-FW200-R3-with-notices.zip` | `f5eaeca28e281f8012fc75f1e9776360367022fbb6ef44cddcd4c866c9d479b3` |
 
 ## Test and rebuild
 
 From this directory, use Python 3.12 with Unicorn 2.1.4 for the packaged
-ARM tests. With no firmware files, 24 tests run and the library fingerprint
+ARM tests. With no firmware files, 30 tests run and the library fingerprint
 test is skipped. The second command uses Clang with ASan and UBSan to
 check 32,320 combinations of image size, orientation, location and zone.
 
@@ -162,7 +206,7 @@ python3 release.py build/staged
 ```
 
 The build compares the module and [test manifest](tests/manifest.json)
-with the checked-in copies before running all 25 tests. The last command
+with the checked-in copies before running all 31 tests. The last command
 recreates the single-entry trial ZIP for local comparison with the hashes above.
 
 ## Credits and redistribution
@@ -197,7 +241,7 @@ For noncommercial redistribution, use the following command after the build.
 python3 release.py build/staged --with-notices
 ```
 
-Share `PlaybackAF-ILCE7C-FW200-R2-with-notices.zip` intact. It includes the
+Share `PlaybackAF-ILCE7C-FW200-R3-with-notices.zip` intact. It includes the
 same module, the project's [PolyForm Noncommercial 1.0.0 license](../../LICENSE),
 [NOTICE](../../NOTICE), [third-party credits](../../THIRD_PARTY_NOTICES.md)
 and a package-specific `MANIFEST.sha256`. Only the module goes on the SD card.
