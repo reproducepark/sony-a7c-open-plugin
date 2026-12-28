@@ -1,9 +1,10 @@
 # Remote T (USB) for α7C FW 2.00
 
-[NativeT.mod](NativeT.mod) lets a compatible application control the camera
+`NativeT.mod` lets a compatible application control the camera
 and read files already on the SD card over one USB connection. It is an
 optional community experiment for the **original ILCE-7C**, firmware **2.00**
-(`39119_05.2021111501`), with the project's v1.0.1 SD boot loader.
+(`39119_05.2021111501`), with the project's SD boot loader. Read all warnings
+below before using the direct download link at the **very bottom of this page**.
 
 The host must request `CrSdkControlMode_RemoteTransfer` (mode 2) and use the
 Sony Camera Remote SDK's Remote Transfer APIs. The camera still identifies
@@ -20,8 +21,8 @@ the feature by model will not gain a transfer UI.
 ## Setup and removal
 
 1. Start with a working [SD boot installation](../../README_EN.md) and USB
-   PC Remote setup. With the camera off, copy only [`NativeT.mod`](NativeT.mod)
-   to `SD:/mods/NativeT.mod`. Keep the filename and a single copy. Remove
+   PC Remote setup. With the camera off, copy only `NativeT.mod` (download from
+   the **bottom of this page**) to `SD:/mods/NativeT.mod`. Keep the filename and a single copy. Remove
    older Remote Transfer experiments from the card first.
 2. Safely eject the card, insert it and follow the project's cold-start
    procedure. Leave USB disconnected. Allow about 20–25 seconds for startup.
@@ -143,3 +144,17 @@ Community contribution by `@reproducepark` to
 [sony-a7c-open-plugin](https://github.com/waisiwei17/sony-a7c-open-plugin).
 See the project's [LICENSE](../../LICENSE) and [NOTICE](../../NOTICE)
 for the PolyForm Noncommercial 1.0.0 terms and required attribution.
+
+---
+
+## ⬇️ 我已阅读上述全部注意事项 · 直接下载 / I Have Read All Notices Above · Direct Download
+
+> [!WARNING]
+> 下载即表示你已知晓：**先备份 SD 卡并用备用卡测试**；开关切换会向卡上 `NativeT.mod` 写入 1 字节，请等写卡指示灯熄灭再关机；每次冷启动后先**打开并关闭一次 `MENU`** 再连 USB；切换开关前务必断开 USB。  
+> By downloading, you confirm you have backed up your SD card, will wait for card activity to finish before shutdown, will **open and close `MENU` once after cold boot before connecting USB**, and will unplug USB before toggling.
+
+| 文件 / File | 直接下载链接 / Direct Download | 字节数 / Size | SHA-256 (初始 OFF 状态) |
+| --- | --- | ---: | --- |
+| `NativeT.mod` | [**下载 `NativeT.mod` / Download `NativeT.mod`**](https://github.com/waisiwei17/sony-a7c-open-plugin/raw/main/experimental/remote_transfer_fw200/NativeT.mod) | `16,864 B` | `907e526c0c12eec9da272fca86107d06523558754073e22a2a95ef2ecf8ce369` |
+
+*(放入 `SD:/mods/NativeT.mod` 后拔电池静置 ≥ 30 秒冷启；首次加载默认 `OFF`。)*

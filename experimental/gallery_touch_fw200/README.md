@@ -1,8 +1,17 @@
 # Gallery Touch for α7C FW 2.00
 
+> **Core plugin since v1.2.0.** The [published v1.2.0 bundles](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/tag/v1.2.0)
+> contain the original [#20](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20) build.
+> This tree ships **200K** (19,876 bytes) in both languages of `sd-boot`,
+> `all-mods` and `update-only`. Both builds start **OFF**.
+>
+> **自 v1.2.0 起预装的核心插件。** 已发布的 v1.2.0 压缩包包含 #20 初版。
+> 当前代码库的中英文完整包、全量插件包和增量包均使用 **200K**（19,876 字节）。
+> 两版默认均为**关闭**，可在 `Mods → Gallery Touch → Mod Status` 中开启。
+
 [GalleryTouch.mod](GalleryTouch.mod) adds touch controls for photo playback
-on the **original Sony α7C (ILCE-7C) running firmware 2.00**. It starts
-**OFF** and works with or without Menu Touch Full. Other firmware versions,
+on the **original Sony α7C (ILCE-7C) running firmware 2.00**. It works
+with or without Menu Touch Full. Other firmware versions,
 the α7C II and the α7CR are unsupported.
 
 - **Zoom** — Spread two fingers around a detail to zoom in proportion to
@@ -16,7 +25,8 @@ the α7C II and the α7CR are unsupported.
 ## Installation and removal
 
 1. Check the firmware version under **MENU → Setup → Version**. Make sure
-   [SD boot](../../README_EN.md) is already installed. Back up the card.
+   [SD boot](../../README_EN.md) is already installed. If your card already
+   has Gallery Touch 200K, skip to step 5. Otherwise, back up the card.
 2. Turn off any previous build of Gallery Touch and disconnect USB. Switch
    off the camera and wait for the access lamp to go out. Remove the battery
    for at least 30 seconds.

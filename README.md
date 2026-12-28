@@ -49,54 +49,57 @@
 
 | ⚡ SD 卡脱机自启 | 🛡️ 安全零侵入 | 🌍 中英 1:1 对等 | 👆 旗舰触控交互 |
 | --- | --- | --- | --- |
-| 机身引导壳仅 `71.7 KiB`，一次安装后插卡开机 10–20 秒自动加载第 7 页 **`Mods`** | 零 `/usr` 写操作，热切换 `/mods/` 插件与 `/ZVC/` 滤镜；拔电池冷启干净切换 | 全部 7 个核心稳定插件与可选 `OpenGate32` 同步提供中文与纯英文版 | 5 个悬浮插件支持**翻转屏自动左置**、连续跟手拖拽、防误触 `drag-cancel` 与**顶/背双波轮** |
+| 机身引导壳仅 `72.4 KiB`，一次安装后插卡开机 10–20 秒自动加载第 7 页 **`Mods`** | 零 `/usr` 写操作，热切换 `/mods/` 插件与 `/ZVC/` 滤镜；拔电池冷启干净切换 | 全部 10 个核心稳定插件与可选 `OpenGate32` 同步提供中/英文体验 | **翻转屏自动左置**、连续跟手拖拽、防误触 `drag-cancel`、**顶/背双波轮**与**回放真双指缩放** |
 
-### 7 个默认核心稳定插件（`v1.1.0`，共 `170.7 KiB` ZH / `170.0 KiB` EN）
+### 10 个默认核心稳定插件（当前代码库，合计 `198.7 KiB` ZH / `198.0 KiB` EN）
 
 | 插件文件 | 版本 · 菜单名 | 一句话核心功能 | 体积 |
 | --- | --- | --- | --- |
 | **`MenuTouchFull.mod`** | `v3.5.4` · `Menu Touch Full` | **原生全菜单触控**：主菜单模型同步、1,500+ 拖动弹窗、`Fn` 12 格、左侧列表与二次确认弹窗 | `11.3 KiB` |
-| **`LookPicker.mod`** | **`v2.4.0`** · `Look Picker` | **机内创意外观与胶片模拟**：新 18 档标定、6 轴微调、无限次 `/ZVC/` 热导入、`LOOK_LOG.TSV`、双波轮 | `63.9 KiB` |
-| **`FocusBracket.mod`** | **🆕 `v2.5`** · `对焦包围` | **机内对焦包围**（MIT）：`A→B` / `当前→远` 闭环 + 开环 `步进`、左下角大触控坞 + Touch AF 透传 | `34.9 KiB` |
-| **`ScreenCal.mod`** | **`v2.3.1`** · `屏幕校色` | **硬件背屏校色**：sRGB D65 预设 + `[RGB]` 8 轴拖拽、双波轮、关闭补刷（不影响直出 JPG/RAW） | `17.5 KiB` |
-| **`AspectCrop.mod`** | **`v1.2`** · `Aspect Crop` | **构图遮罩与无损裁切**：9 档画幅（含 `65:24` XPan）+ 机内频域无损 JPG 裁切至 `SD:/CROP/` | `27.5 KiB` |
-| **`ShutterSound.mod`** | **`v2.3`** · `快门音效` | **自定义电子快门音**：3 档内置音色 + 不变调音量 + `/SOUNDS/*.bin` 热换 + 离线音效工坊 | `14.6 KiB` |
-| **`RearLcd60fps.mod`** | `v2.2` · `背屏 60fps` | **待机背屏真 60fps**：解锁 `59.94` (NTSC) / `50.00` (PAL) 流畅取景，即时生效、零 `Backup.bin` 写入 | `944 B` |
+| **`LookPicker.mod`** | `v2.4.0` · `Look Picker` | **机内创意外观与胶片模拟**：新 18 档标定、6 轴微调、无限次 `/ZVC/` 热导入、`LOOK_LOG.TSV`、双波轮 | `63.9 KiB` |
+| **`AspectCrop.mod`** | **`v1.3`** · `Aspect Crop` | **构图遮罩与无损裁切**（MIT）：暗玻璃单页、3 行滚轮、三态主控、双波轮、断裁续裁与提速裁切至 `SD:/CROP/` | `29.3 KiB` |
+| **`FocusBracket.mod`** | `v2.5` · `对焦包围` | **机内对焦包围**（MIT）：`A→B` / `当前→远` 闭环 + 开环 `步进`、左下角大触控坞 + Touch AF 透传 | `34.9 KiB` |
+| **`ScreenCal.mod`** | `v2.3.1` · `屏幕校色` | **硬件背屏校色**：sRGB D65 预设 + `[RGB]` 8 轴拖拽、双波轮、关闭补刷（不影响直出 JPG/RAW） | `17.5 KiB` |
+| **`ShutterSound.mod`** | `v2.3` · `快门音效` | **自定义电子快门音**：3 档内置音色 + 不变调音量 + `/SOUNDS/*.bin` 热换 + 离线音效工坊 | `14.6 KiB` |
+| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md)** | `200K` · `Gallery Touch` | 双指按比例缩放，双击可单独关闭，9 张和 25 张影像索引均可逐页或逐行浏览。默认**关闭**。 | `19.4 KiB` |
+| **`HistLevel.mod`** | **🆕 `v1.0`** · `直方图+水平仪` | **水平仪与直方图同显**（MIT）：拍照 `DISP=水平仪` 下右下角悬浮实时 64 柱亮度直方图 | `4.3 KiB` |
+| **`RecTally.mod`** | **🆕 `v1.0`** · `录制红框` | **FX3 风格录制红框**（MIT）：视频/S&Q/Direct REC 外沿红框强调，LCD/EVF 自适应，`AUTO_ON` | `2.4 KiB` |
+| **`RearLcd60fps.mod`** | `v2.2` · `背屏 60fps` | **待机背屏真 60fps**（MIT）：解锁 `59.94` (NTSC) / `50.00` (PAL) 流畅取景，即时生效、零 `Backup.bin` 写入 | `944 B` |
 
 <details>
-<summary><strong>📖 点击展开：各核心插件详细特性、实拍技巧与 <code>v1.1.0</code> 交互升级</strong></summary>
+<summary><strong>📖 点击展开：各核心插件详细特性、实拍技巧与 <code>v1.2.0</code> 新增升级</strong></summary>
 
-#### 1. `FocusBracket.mod` v2.5（🆕 `v1.1.0` 新增，Clean-Room MIT）
-- **双模式机内对焦包围（无需手机/电脑）**：
-  - **闭环模式**（`A→B 设点` / `当前→远`）：实时读取镜头 `FocusDist`，在屈光度（`1/距离`）空间等距推进，自动学习镜头步幅与死区、防在途脉冲堆叠、拍前确认镜组静止后触发快门（学习后约 `2~3 秒/张`）。
-  - **开环步进模式**（`步进`）：内置「微距 / 静物 / 风光」三组预设，支持 `近→远`、`远→近`、`0→−→+` 三张顺序与 `◀ 试退一步` / `试进一步 ▶` 微调，兼容不上报对焦距离的副厂头或自动转接环。
-- **左下角大触控坞 + 主画面 Touch AF 透传**：左上方主取景区 100% 透传原生触摸对焦；左下角提供 **`[设起点 A]` `[设终点 B]` `[终点 ∞]`**（AF 下自动瞬切 MF `0.35s` 读取真实焦距并切回 AF）、`当前→远` 四档跨度（`浅 25%` / `中 50%` / `深 75%` / `直达 ∞`）与试步大按键；运行中胶囊实时显示进度，点屏或按 `MENU` 随时安全中止。
-- **实拍小贴士**：兼容索尼原厂及绝大多数电子马达 E 口 AF 镜头（不支持纯手动镜头）。建议光圈 **`F5.6 ~ F8`**（室内有墙面遮挡优先用 `A→B 设点` 或 `深 75%` 配 `7~9 张`；`F1.8` 建议 `20+ 张`），完成后导入 Photoshop / Lightroom / Helicon Focus 合成。
+#### 1. `RecTally.mod` v1.0（🆕 `v1.2.0` 新增，Clean-Room MIT）
+- 对标 Sony FX3 / A7IV「录制强调显示」，在视频档 / S&Q / 拍照档直按红点录视频时自动在画面最外沿绘制醒目红框，中间 100% 透明完整保留原厂参数显示。
+- LCD/EVF 自动适配，进入 `Menu` / `Fn` / 回放 / 警告弹窗自动避让；开机 **`AUTO_ON`** 无感常驻，零参数写入、零 Hook。
 
-#### 2. `LookPicker.mod` v2.4.0（机内创意外观与胶片模拟）
-- 内置针对 α7C 专属重调的 18 档直出预设 + 6 轴纯内存硬件实时微调，搭配内置加固版 `zvc_fl4.ko` 支持**无限次 `/ZVC/*.bin` 滤镜热导入**（已根治早期 8 次切包上限）与 Auto HDR/DRO 零栈路径。
-- 当 SD 卡已存在 `/ZVC/` 目录时，收起面板且有效状态真实变化会自动向 `SD:/ZVC/LOOK_LOG.TSV` 追加 11 列纯文本记录（打开/调参期间 0 写卡，64 KiB 自动轮转，不建目录，全程 fail-silent，便于按 EXIF 时间窗整理照片）。
+#### 2. `HistLevel.mod` v1.0（🆕 `v1.2.0` 新增，Clean-Room MIT）
+- 在 `Mods` 中切至 **`水平仪联动`** 后，拍照 `DISP = 水平仪` 时保留居中原生电子水平仪，并在右下角同步悬浮渲染原生 64 柱实时亮度直方图（~12.5 Hz，自适应防高光尖峰压扁）。
+- 完整支持 LCD / EVF 双视口与原生 Touch AF 透传；切入视频模式、其他 `DISP` 模式、菜单、回放或 5 大悬浮插件激活时自动隐藏。
 
-#### 3. `ScreenCal.mod` v2.3.1（硬件背屏校色）
-- 修正 VPH 3×3 硬件矩阵列主序打包，彻底消除饱和度偏绿/偏洋红及白墙偏粉；全部内置预设采用减法白平衡，冷启动默认 **`01 sRGB 标准`**（纯平 LUT 零暗部压死），另含 `02 sRGB 柔和`、`03 通透自然`、`04 户外强光`、`00 原厂默认` 与一键 `[原屏 A/B]` / `[重置]`。
-- `[微调]` 支持 `冷暖 / 绿品 / 饱和`（`-10..+10`）与 `反差`（`-8..+8`）；顶栏 **`[RGB]`** 页提供 `红 R / 绿 G / 蓝 B`（`-15..+15`）及 `亮度`（`-10..+10`）。纯硬件显示管线运行，**绝不修改 `Backup.bin`，绝不影响直出 JPG / RAW 色彩**；默认仅背屏生效，凑近 EVF 自动还原。
+#### 3. `GalleryTouch.mod`（`v1.2.0` 起纳入核心插件，由 `@reproducepark` 贡献）
+- 单张回放时，滑动可切换照片或显示信息（DISP）。双指缩放可按指间距离的变化比例调整倍率，也可从最低倍率或相机设定的倍率开始。关闭双击后仍可单指拖动放大的照片。
+- 在 9 张或 25 张影像索引中，可点按或长按缩略图。上滑翻到下一页，下滑翻到上一页。选择 `Index swipe → Rows` 可逐行移动，也可拖动左侧栏连续翻页。
+- **默认关闭（OFF）**：请到 **`MENU → Mods → Gallery Touch → Mod Status → ON`** 开启。详细手势表与评级/旋转/保护提示见 [`experimental/gallery_touch_fw200/README.md`](experimental/gallery_touch_fw200/README.md)。*(注：在回放上叠开 `ScreenCal` 拖动滑条时可能轻微带动照片；从子菜单 `< Back` 返回时列表若暂显 3 行，按任意键即可恢复。)*
 
-#### 4. `AspectCrop.mod` v1.2（构图遮罩与机内无损裁切）
-- 9 档自定义比例：`17:6`、`65:24`（XPan，默认）、`2.39:1`、`2.35:1`、`21:9`、`7:6`、`5:4`、`4:5`、`9:16`，支持 4 种遮幅样式、3 种辅助线与 2 种显示区域；纯内存临时隐藏原生九宫格，进菜单/Fn/回放自动隐去，适配 EVF 与 LCD。
-- **使用提示**：仅用构图遮罩无需建目录；**如需开启「`自动裁切`」或点击「`[裁最新]`」，请在 SD 卡根目录手动新建全大写文件夹 `SD:/CROP/`**。插件以频域 MCU 级无损重组输出至 `SD:/CROP/` 并更新 EXIF 宽高（绝不修改 `DCIM/` 原图、`.ARW` 或相册数据库；裁剪图请用读卡器查看）。
-- **为什么单张裁切需要几秒到十余秒（并非卡死）**：为保证取景流畅不重启，软件无损位流重组故意以每帧约 `8 ms` CPU 时间片低负载分片后台运行，左上角持续显示百分比进度，属于正常工作状态（建议使用 U3/V30+ 高速卡，连拍时关闭自动裁切）。
+#### 4. `AspectCrop.mod` v1.3（`v1.2.0` 全面重构与提速，Clean-Room MIT）
+- **极简通透单页暗玻璃 UI + 3 行循环画幅滚轮**：重构为中性暗灰半透明浮层，移除冗余按钮；顶部三段开关 **`[ 关闭 ] [ 仅遮罩 ] [ 遮罩+裁 ]`** 统一主控，展开期间背部转轮切画幅、顶部拨轮调遮幅/焦点项、EVF 方向键覆盖全部 5 个焦点区（零光圈泄露），支持翻转屏自动左置。
+- **自动裁切可靠性与速度全面升级（100% 兼容 `CardPick`）**：退出回放后自动续裁中断任务、6 张连拍升序队列不漏图、损坏文件自动跳过；热循环与大块 I/O 优化（ARMv7 指令数 `-42%`、24MP 读卡轮次 `-73%`、写卡 `-50%`、空闲自动降频扫卡 `-60%`）。
+- **使用提示**：仅用构图遮罩无需建目录；**如需开启「`遮罩+裁`」，请在 SD 卡根目录手动新建全大写文件夹 `SD:/CROP/`**，裁切输出维持 `SD:/CROP/<原文件名>`（不改 `DCIM/` 原图、`.ARW` 或相册数据库）。
 
-#### 5. `ShutterSound.mod` v2.3（自定义电子快门音）
-- 内置「原厂默认 / 机械咔嚓 / 轻快点按」3 音色，自动扫描 `SD:/SOUNDS/*.bin` 显示真实文件名；支持 4 档不变调音量（25/50/75/100%）与 `25–300 ms` 防抖间隔；随包附带零上传浏览器离线转换工坊 `a7c_sound_studio.html`（英文版为 `a7c_sound_studio_en.html`），一键将 MP3/WAV/M4A/OGG/FLAC 转为 Sony 24 kHz SDS ADPCM `.bin`。
+#### 5. `FocusBracket.mod` v2.5（Clean-Room MIT）
+- **双模式机内对焦包围**：闭环模式（`A→B 设点` / `当前→远`）实时读取镜头 `FocusDist` 在屈光度空间等距推进（约 `2~3 秒/张`）；开环 `步进` 模式内置微距/静物/风光预设与试步微调，兼容副厂头/转接环。
+- 左下角大触控坞 + 左上方主取景区 100% Touch AF 透传，运行中点屏或按 `MENU` 随时安全中止。建议光圈 `F5.6 ~ F8`，拍完导入 PS / LR / Helicon Focus 合成。
 
-#### 6. `MenuTouchFull.mod` v3.5.4 & `RearLcd60fps.mod` v2.2
-- **`MenuTouchFull.mod`**：支持主菜单（含 Tab 1 第 4 页与空「我的菜单」滑页）实时模型值同步、1,500+ 二级居中弹窗拖动直选、`Fn` 12 宫格右列热区修复、ISO/白平衡等左侧竖列防重叠滚动及删除/格式化安全二次确认弹窗（自研浮层打开时自动让出触控）。
-- **`RearLcd60fps.mod`**：解锁待机背屏被限制为 30 fps 的刷新率，在显示质量高/标准、电池及外接供电下实现真 **59.94 fps (NTSC) / 50.00 fps (PAL)**，开关回取景即时生效（开启期间待机功耗略增，关闭即回落 30 fps）。
+#### 6. `LookPicker.mod` v2.4.0（含 `v1.2.0` 可选底座 EVF 修复）
+- 内置针对 α7C 专属重调的 18 档直出预设 + 6 轴纯内存硬件实时微调，搭配 `zvc_fl4.ko` 支持**无限次 `/ZVC/*.bin` 滤镜热导入**与 Auto HDR/DRO 零栈路径；若 SD 卡已存在 `/ZVC/`，收起面板且状态变化自动记录至 `SD:/ZVC/LOOK_LOG.TSV`。
+- **可选底座修复（`zvc_fl4.ko` `17,240 B`）**：新版改为实时取景 3D-LUT 按需写入，根治高对比/高强度滤镜下 EVF 中部跳动横线；老用户**按需**连一次 USB 刷新底座即可生效（不强制）。
 
-#### 7. `v1.1.0` 全浮层体验升级（翻转屏 + 连续触控 + 双波轮）
-- **翻转屏展开自动左置**：当背屏向左侧翻出展开（朝后观看）时，`LookPicker`、`AspectCrop`、`ShutterSound`、`ScreenCal`、`FocusBracket` 自动镜像到屏幕**左侧**方便左手拇指操作（`FocusBracket` 同步镜像侧栏、底部 Dock 与顶部胶囊）；屏幕贴背、180° 自拍与 EVF 维持原右侧布局。
-- **连续触控与防误触**：移除轮询丢点，落地连续按住追踪（竖向列表拖动、滑条/静默行内左右拖拽、`[-]`/`[+]` 与翻页长按连发且滑离停连发、真 `drag-cancel` 与边缘扩宽热区）。
-- **双波轮映射**：在 `LookPicker` v2.4.0 与 `ScreenCal` v2.3.1 展开期间，**顶部拨轮与背部转轮**直接切换滤镜/预设及调参并吞掉波轮事件（**不误改光圈/ISO**），收起后立即 100% 恢复原厂功能。
+#### 7. `ScreenCal.mod` v2.3.1、`ShutterSound.mod` v2.3、`MenuTouchFull.mod` v3.5.4 & `RearLcd60fps.mod` v2.2
+- **`ScreenCal.mod`**：sRGB D65 默认 `01 sRGB 标准`、`[微调]`/`[RGB]` 8 轴拖拽、顶/背双波轮、纯硬件显示管线零 `Backup.bin` 写入、默认仅背屏生效。
+- **`ShutterSound.mod`**：内置 3 音色 + `SD:/SOUNDS/*.bin` 热换 + 4 档不变调音量 + 静默横向拖拽；附赠零上传浏览器离线音效工坊 `a7c_sound_studio.html` / `a7c_sound_studio_en.html`。
+- **`MenuTouchFull.mod`**：原生全菜单触控实时模型同步、1,500+ 二级居中弹窗拖动、`Fn` 12 格全区、左侧竖列及二次确认弹窗。
+- **`RearLcd60fps.mod`**：解锁待机背屏真 `59.94` (NTSC) / `50.00` (PAL) fps，开关回取景即时生效。
 
 </details>
 
@@ -136,20 +139,25 @@
 
 ## 🚀 下载与快速开始
 
-### 第一步：按你的情况直接下载（`v1.1.0`）
+### 第一步：按你的情况直接下载（`v1.2.0`）
+
+> [已发布的 v1.2.0 压缩包](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/tag/v1.2.0)包含 Gallery Touch 的 [#20](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20) 初版。当前代码库包含 [#25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25) 的 **200K** 版。已安装 SD 自启底座的用户可[单独替换插件](experimental/gallery_touch_fw200/README.md#installation-and-removal)。
 
 | 适用人群 | 推荐下载（直链） | 说明 |
 | --- | --- | --- |
-| **已是 `v1.0` / `v1.0.1` 老用户**<br>*(免连 USB、免刷底座)* | 🇨🇳 [`update-only-zh.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/v1.1.0/a7c-open-plugin-v1.1.0-update-only-zh.zip)<br>🌍 [`update-only-en.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/v1.1.0/a7c-open-plugin-v1.1.0-update-only-en.zip) | 解压直得 `mods/`（仅含本次新增/升级的 5 个 `.mod`），覆盖 `SD:/mods/` 后**拔电池静置 30 秒冷启**即可 |
-| **全新用户 / `v0.3–v0.5` 升级**<br>*(含 6 件套底座 + 7 核心插件)* | 🇨🇳 [`sd-boot.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/v1.1.0/a7c-open-plugin-v1.1.0-sd-boot.zip)<br>🌍 [`sd-boot-en.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/v1.1.0/a7c-open-plugin-v1.1.0-sd-boot-en.zip) | 完整安装套装：加固底座（含根治 Issue #2 的 `zvc_fl4.ko`）+ 7 核心 `.mod` + `a7c_extra_11.bin` + 离线音效工坊 HTML |
-| **切换语言 / 全量 `.mod` 覆写**<br>**或按需选装进阶插件** | 🇨🇳 [`all-mods-zh.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/v1.1.0/a7c-open-plugin-v1.1.0-all-mods-zh.zip) / 🌍 [`all-mods-en.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/v1.1.0/a7c-open-plugin-v1.1.0-all-mods-en.zip)<br>🧩 [`optional-mods.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/v1.1.0/a7c-open-plugin-v1.1.0-optional-mods.zip) | `all-mods-*` 含全部 7 个最新核心 `.mod`；`optional-mods` 收录 `OpenGate32`（中/英）与 `SoftSkinMenu` |
+| **已是 `v1.0` / `v1.1.0` 老用户**<br>*(仅更新 `.mod` 免连 USB)* | 🇨🇳 [`update-only-zh.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/v1.2.0/a7c-open-plugin-v1.2.0-update-only-zh.zip)<br>🌍 [`update-only-en.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/v1.2.0/a7c-open-plugin-v1.2.0-update-only-en.zip) | 解压直得 `mods/`（仅含本次新增/升级的 4 个 `.mod`），覆盖 `SD:/mods/` 后**拔电池静置 30 秒冷启**即可 |
+| **全新用户 / `v0.3–v0.5` 升级**<br>**或按需获取 EVF 横线修复** | 🇨🇳 [`sd-boot.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/v1.2.0/a7c-open-plugin-v1.2.0-sd-boot.zip)<br>🌍 [`sd-boot-en.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/v1.2.0/a7c-open-plugin-v1.2.0-sd-boot-en.zip) | 完整安装套装：新版 6 件套底座（`74,148 B`，含根治 EVF 跳动横线的 `zvc_fl4.ko`）+ 10 核心 `.mod` + `a7c_extra_11.bin` + 离线音效工坊 HTML |
+| **切换语言 / 全量 10 核心覆写** | 🇨🇳 [`all-mods-zh.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/v1.2.0/a7c-open-plugin-v1.2.0-all-mods-zh.zip)<br>🌍 [`all-mods-en.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/v1.2.0/a7c-open-plugin-v1.2.0-all-mods-en.zip) | 解压直得 `mods/`，含全部 10 个最新核心 `.mod`（实验插件请见下方 [可选与实验插件](#optional-mods)，先读注意事项页再于页底下载） |
+
+> [!TIP]
+> **老用户底座按需更新**：`v1.2.0` 的底座仅升级了 `zvc_fl4.ko`（修复高对比/高强度滤镜下 EVF 中部跳动横线）。如果你平时不介意或未使用 EVF 观看高强度滤镜，**无需连 USB**，直接用 `update-only-*.zip` 即可获得全部 4 个新增/升级 `.mod`；需要修复 EVF 横线时再下载 `sd-boot*.zip` 连一次 USB 原地刷新底座即可。
 
 ### 第二步：选择你的安装方式
 
 #### 方式一：AI Agent 零失误部署（推荐最省心）
 解压 **`sd-boot.zip`**（或 `sd-boot-en.zip`）后，直接对你的 AI 助手发送：
 
-> **「请阅读 `DEPLOY_FOR_AGENT.md`，先确认我的相机属于哪一类用户，严格照步骤用 `deploy_a7c_sd_boot.py` 帮我安全写卡、校验并安装/升级 Sony α7C (FW 2.00) v1.1.0。」**
+> **「请阅读 `DEPLOY_FOR_AGENT.md`，先确认我的相机属于哪一类用户，严格照步骤用 `deploy_a7c_sd_boot.py` 帮我安全写卡、校验并安装/升级 Sony α7C (FW 2.00) v1.2.0。」**
 
 - 中文手册：**[`DEPLOY_FOR_AGENT.md`](DEPLOY_FOR_AGENT.md)** ｜ English Guide：**[`DEPLOY_FOR_AGENT_EN.md`](DEPLOY_FOR_AGENT_EN.md)** ｜ 常见问答：**[`docs/UPGRADE_AND_FAQ.md`](docs/UPGRADE_AND_FAQ.md)**
 
@@ -167,7 +175,7 @@
 
 | 你的当前状态 | 操作要点 |
 | --- | --- |
-| **`0. 已装 v1.0 / v1.0.1 SD 自启版`** | **免连 USB！** 下载 `update-only-zh.zip` 或 `update-only-en.zip`（或全量 `all-mods-*.zip`），解压覆盖 `SD:/mods/` 并拔电池 30 秒冷启。 |
+| **`0. 已装 v1.0 / v1.1.0 SD 自启版`** | **仅更新插件免连 USB**：下载 `update-only-zh.zip` 或 `update-only-en.zip`（或全量 `all-mods-*.zip`），覆盖 `SD:/mods/` 并拔电池 30 秒冷启。**若需 EVF 横线修复（按需）**：改用 `sd-boot*.zip` 执行 `--mode prepare-sd` + `--mode install --confirm-install` 原地刷新底座。 |
 | **`0b. 已装 v0.3.x / v0.4.0 / v0.5.x`** | **无需卸载、无需重装 Zadig！** 下载 `sd-boot.zip`（或 `sd-boot-en.zip`），先跑 `--mode prepare-sd`（保留原有 `/ZVC/` 与 `/SOUNDS/`），再连线跑一次 `--mode install --confirm-install`，最后拔电池 30 秒冷启。 |
 | **`1. 全新用户（从未装过）`** | 确认 α7C 一代 FW `2.00` + 蓝牙开 / 飞行模式关 + USB 大容量存储 → `prepare-sd` → 两阶段 Zadig `libusb-win32` → `install --confirm-install` → 拔电池 30 秒冷启。 |
 | **`2. 旧版纯 RAM 用户（v0.1.x / v0.2.x）`** | 无需卸驱动！拔电池清旧内存 → `prepare-sd`（保留原 `/ZVC/`）→ 连线跑一次 `install --confirm-install` 升级为脱机自启。 |
@@ -182,14 +190,16 @@
 
 <a id="optional-mods"></a>
 
-## 🧩 可选与独立实验插件（默认不预装，按需自选）
+## 🧩 可选与实验插件（默认不预装 · 请先阅读注意事项页再下载）
 
-| 插件 | 来源 / 分发 | 核心功能 | 必读注意事项 |
+> [!NOTE]
+> 以下插件存在特定拍摄模式约束、写卡或持久化设置风险，因此**不打包进默认 ZIP，也不在主页直接放下载直链**。请点击右侧说明页完整阅读全部注意事项后，再使用**说明页最底部**的直链下载。
+
+| 插件 | 来源 / 授权 | 核心功能 | 说明与下载入口 |
 | --- | --- | --- | --- |
-| **`OpenGate32.mod`** | `jerry / @jbera123` (MIT)<br>`optional-mods.zip`（中/英双版） | 4K 24p NTSC 4000 行全高 3:2 开放式取景 + SAR 27:32 + `tkhd` 3840×2560 | 仅限 **4K 24p NTSC**，须在**全幅拍照档**操作；暖关机前若未关闭，下次开机**勿直接按录制**，先切全幅拍照档点一次显示 `OFF(130)` 还原。详见 [`README`](experimental/open_gate_fw200/README.md)。 |
-| **`SoftSkinMenu.mod`** | `@reproducepark` (PR #5)<br>`optional-mods.zip`（`288 B`） | 解锁相机设置 1 第 `14/14` 页「柔肤效果」隐藏菜单（仅影响静态 JPG） | 首次开启后须退出并重开 `MENU` 才显示；**移除插件前务必先在菜单将柔肤设回「关」**。详见 [`README`](experimental/soft_skin_menu_fw200/README.md)。 |
-| **[`NativeT.mod`](experimental/remote_transfer_fw200/NativeT.mod)** | `@reproducepark` (PR #12)<br>独立实验（不入 Release ZIP） | 同 USB 会话遥控相机并读取 SD 卡文件（需配套 `CrSdkControlMode_RemoteTransfer` 应用） | 先备份存储卡；默认**关**且切换写回自身文件；冷启动后先开/关一次 `MENU` 再连 USB，切换前断开 USB。详见 [`README`](experimental/remote_transfer_fw200/README.md#setup-and-removal)。 |
-| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/GalleryTouch.mod)** | `@reproducepark` (PR #20)<br>独立实验版（19,876 B，不含在发布包内） | 滑动切换照片或显示信息（DISP）。双指缩放，关闭双击后仍可单指拖动放大的照片。在 9 张或 25 张影像索引中，点按缩略图可选图，上下滑动可逐页或逐行浏览，拖动左侧栏可连续翻页。 | **仅限初代 α7C（ILCE-7C）固件 2.00**。默认**关**。请开启触摸操作。若开机后手势无响应，请用实体 `MENU` 键打开再关闭菜单。详见[安装说明](experimental/gallery_touch_fw200/README.md#installation-and-removal)和[缩放设置](experimental/gallery_touch_fw200/README.md#initial-zoom)。 |
+| **`OpenGate32.mod`** | `jerry / @jbera123` (MIT) | 4K 24p NTSC 4000 行全高 3:2 开放式取景 + SAR 27:32 + `tkhd` 3840×2560 | [**先读注意事项 → 页底下载**](experimental/open_gate_fw200/README.md) |
+| **`SoftSkinMenu.mod`** | `@reproducepark` (PR #5) | 解锁相机设置 1 第 `14/14` 页「柔肤效果」隐藏菜单（仅影响静态 JPG，移除前须先设回「关」） | [**先读注意事项 → 页底下载**](experimental/soft_skin_menu_fw200/README.md) |
+| **`NativeT.mod`** | `@reproducepark` (PR #12) | 同 USB 会话遥控相机并读取 SD 卡文件（需配套 `CrSdkControlMode_RemoteTransfer` 应用） | [**先读注意事项 → 页底下载**](experimental/remote_transfer_fw200/README.md) |
 
 ---
 
@@ -224,19 +234,19 @@
 │   ├── UPGRADE_AND_FAQ.md       # 升级矩阵与常见问答
 │   └── assets/                  # Hero SVG 与 4 张零 EXIF 实拍效果图
 ├── experimental/
-│   ├── gallery_touch_fw200/     # GalleryTouch.mod（回放触控，PR #20）
-│   ├── open_gate_fw200/         # OpenGate32.mod（中/英 + 双语说明）
-│   ├── remote_transfer_fw200/   # NativeT.mod（独立实验插件）
-│   └── soft_skin_menu_fw200/    # SoftSkinMenu.mod（PR #5）
+│   ├── gallery_touch_fw200/     # GalleryTouch.mod（PR #20，v1.2.0 已转正默认预装）
+│   ├── open_gate_fw200/         # OpenGate32.mod（注意事项页 + 页底下载）
+│   ├── remote_transfer_fw200/   # NativeT.mod（注意事项页 + 页底下载）
+│   └── soft_skin_menu_fw200/    # SoftSkinMenu.mod（注意事项页 + 页底下载）
 └── release/
-    ├── v0.3-sd-boot/            # 主力：v1.1.0 底座 + 7 核心（中/英）
+    ├── v0.3-sd-boot/            # 主力：v1.2.0 底座 + 10 核心（中/英）
     │   ├── deploy_a7c_sd_boot.py / install_windows.bat
     │   ├── a7c_pack_lut_bundle.py
     │   ├── a7c_sound_studio.html / a7c_sound_studio_en.html
-    │   ├── MANIFEST.sha256      # 21 份预编译产物 SHA-256 清单
-    │   ├── payloads/boot_shell/ # 机身引导壳 6 件套（73,392 B）
-    │   ├── sd_card_files/       # 7 中文核心 .mod + a7c_extra_11.bin
-    │   └── sd_card_files_en/    # 7 英文核心 .mod
+    │   ├── MANIFEST.sha256      # 27 份预编译产物 SHA-256 清单
+    │   ├── payloads/boot_shell/ # 机身引导壳 6 件套（74,148 B）
+    │   ├── sd_card_files/       # 10 中文核心 .mod + a7c_extra_11.bin
+    │   └── sd_card_files_en/    # 10 英文核心 .mod
     └── beta-stage1-ram/         # 备选：纯 RAM 零写入包（v0.2.2-beta）
 ```
 
@@ -247,15 +257,15 @@
 ## 🙏 致谢与合规声明
 
 衷心感谢每一位推动项目演进的社区开发者与上游开源先驱：
+- **[@reproducepark](https://github.com/reproducepark)** — `GalleryTouch.mod`（PR #20 转正）、`SoftSkinMenu.mod`（PR #5）、英文 UI 润色与离线英文音效工坊（PR #13）、`NativeT.mod`（PR #12）
 - **`@yj455211`** & **[`zxc8023xiao-cell/a7c-look-focus-dualexp`](https://github.com/zxc8023xiao-cell/a7c-look-focus-dualexp)** — `FocusBracket.mod` 协议验证与 `FocusDist` 屈光度闭环对焦包围思路
 - **`jerry`（[@jbera123](https://github.com/jbera123)）** — 核心 `zvc_fl4.ko`（根治 Issue #2 8 次切包上限 + Auto HDR 零栈加固）与 `OpenGate32.mod`
-- **[@reproducepark](https://github.com/reproducepark)** — `SoftSkinMenu.mod`（PR #5）、英文 UI 润色与离线英文音效工坊（PR #13）、`NativeT.mod`（PR #12）
 - **[@niubima948-ctrl](https://github.com/niubima948-ctrl)** — Android 配套工具 **[CardPick（导片）](https://github.com/niubima948-ctrl/CardPick)**
 - **[@yyffqq261020-yu](https://github.com/yyffqq261020-yu)** — 独立维护 **[FW `2.03` 社区适配版](https://github.com/yyffqq261020-yu/sony-a7c-fw203-adapter)**
 
 同时致谢 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) 列出的全部上游基石仓库（`ivica00/bionz-x-research`、`harrisonzhenghanyu-web/a7c-look-picker`、`dino2048/ZV-E10-Custom-LUT`、`dino2048/zv-e10-toolkit`、`ma1co/Sony-PMCA-RE`、`nolan2628/ZVE10-Plugin`、`PCIEARIA/A6400-Extra-Menu`、`AlphaPrism-dev/prism-mods`、`751K/sony-look-bridge`、`abpy/FujifilmCameraProfiles` 等）。
 
-> **合规提示**：依据 [`LICENSE`](LICENSE)（PolyForm Noncommercial 1.0.0）与 [`NOTICE`](NOTICE)，本项目永久免费用于个人研究与非商业交流，**严禁收费代装、淘宝/闲鱼/付费群倒卖、软硬件捆绑或去署名再分发**。`FocusBracket.mod`、`OpenGate32.mod`、`RearLcd60fps.mod` 与 `zvc_fl4.ko` 为 **MIT License**。Sony / α7C / ILCE-7C 为 Sony Corporation 注册商标，本项目与索尼公司无关。
+> **合规提示**：依据 [`LICENSE`](LICENSE)（PolyForm Noncommercial 1.0.0）与 [`NOTICE`](NOTICE)，本项目永久免费用于个人研究与非商业交流，**严禁收费代装、淘宝/闲鱼/付费群倒卖、软硬件捆绑或去署名再分发**。`RecTally.mod`、`HistLevel.mod`、`AspectCrop.mod`、`FocusBracket.mod`、`OpenGate32.mod`、`RearLcd60fps.mod` 与 `zvc_fl4.ko` 为 **MIT License**。Sony / α7C / ILCE-7C 为 Sony Corporation 注册商标，本项目与索尼公司无关。
 
 ---
 

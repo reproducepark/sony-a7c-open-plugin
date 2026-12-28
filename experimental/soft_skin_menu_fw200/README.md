@@ -7,12 +7,8 @@ Settings 1 → Shooting Assist (14/14). The mod changes only the in-memory menu
 page child count from 3 to 4; it does not implement a new image processor or
 write the camera firmware.
 
-> **Optional download (not bundled by default):** `SoftSkinMenu.mod` is **not**
-> included in the default `sd-boot.zip` or `new-mods-only.zip` bundles. Download
-> the standalone **`a7c-open-plugin-v0.4.0-optional-soft-skin.zip`** from the
-> [Releases](https://github.com/waisiwei17/sony-a7c-open-plugin/releases) page
-> (or copy [`SoftSkinMenu.mod`](SoftSkinMenu.mod) directly from this folder) if
-> you want to try it.
+> **Optional experimental mod (not bundled by default):** `SoftSkinMenu.mod` is **not** included in `sd-boot`, `all-mods`, or `update-only` bundles. Please read **all warnings below** carefully before downloading `SoftSkinMenu.mod` directly at the **very bottom of this page**.  
+> **中文速览（必读）**：仅限 **ILCE-7C FW `2.00`**。开启后**务必先退出 `MENU` 回取景，再重开 `MENU`**，才能在「相机设置 1 → 拍摄辅助 (14/14)」看到「柔肤效果」（仅影响静态 JPG）。**禁用或移除 `SoftSkinMenu.mod` 前，务必先在菜单中将柔肤效果设回「关」**（该选项会写入机身持久化设置 `Backup.bin`，只删插件不会自动重置！）。请完整阅读全部注意事项后再滑到**本页最底部**下载。
 
 ## Observed behavior and limits
 
@@ -30,7 +26,7 @@ write the camera firmware.
 
 ## Install and revert
 
-With the camera **off**, copy [`SoftSkinMenu.mod`](SoftSkinMenu.mod) to
+With the camera **off**, copy `SoftSkinMenu.mod` (downloaded from the bottom of this page) to
 `SD:/mods/` alongside the existing mods. Safely eject the card, insert it in
 the camera, then remove the battery for at least 30 seconds before powering on.
 No USB service-mode or boot-shell reinstall is needed on a camera that already
@@ -91,3 +87,17 @@ test.
 - Distributed under this repository's **PolyForm Noncommercial License 1.0.0**
   ([`LICENSE`](../../LICENSE) and [`NOTICE`](../../NOTICE)): strictly
   noncommercial, mandatory attribution required.
+
+---
+
+## ⬇️ 我已阅读上述全部注意事项 · 直接下载 / I Have Read All Notices Above · Direct Download
+
+> [!WARNING]
+> 下载即表示你已知晓：首次启用后须**退出并重开 `MENU`** 才能看到第 4 行；**删除或关闭本插件前，务必先将相机菜单里的「柔肤效果 / Soft Skin Effect」设回 `关 / Off`**，否则该持久设置会继续生效。  
+> By downloading, you confirm you will exit and reopen `MENU` after enabling, and **set Soft Skin Effect back to `Off` in the camera menu before disabling or removing this mod**.
+
+| 文件 / File | 直接下载链接 / Direct Download | 字节数 / Size | SHA-256 |
+| --- | --- | ---: | --- |
+| `SoftSkinMenu.mod` | [**下载 `SoftSkinMenu.mod` / Download `SoftSkinMenu.mod`**](https://github.com/waisiwei17/sony-a7c-open-plugin/raw/main/experimental/soft_skin_menu_fw200/SoftSkinMenu.mod) | `288 B` | `cb01b0365fe550f776161b5c57c140f173916a4b2cb8d975db6436a92ca48931` |
+
+*(放入 `SD:/mods/SoftSkinMenu.mod` 后拔电池静置 ≥ 30 秒冷启。)*
