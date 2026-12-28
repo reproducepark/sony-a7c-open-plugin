@@ -22,5 +22,8 @@
 #define PA_PHOTO_VT            0x0b14698
 #define PA_PHOTO_ACTIVE        0x0300809
 #define PA_PHOTO_POSTER        0x03000f1
+/* The still view records the quarter-turn sent to the playback model.
+ * viewUnified2 + 0x3057c8 / 0x30584c store it, 0x305952 compares it. */
+#define PA_PHOTO_TURN          0x16c
 
 #endif

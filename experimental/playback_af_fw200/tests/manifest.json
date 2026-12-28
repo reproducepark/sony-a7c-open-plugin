@@ -1,9 +1,9 @@
 {
   "auto_on": false,
   "bss": 163840,
-  "code_bytes": 6232,
+  "code_bytes": 6472,
   "entry": 1,
-  "file_bytes": 6708,
+  "file_bytes": 6948,
   "hooks": 0,
   "options": [
     [
@@ -18,8 +18,9 @@
       "Rotation",
       0,
       [
-        "Use EXIF",
-        "Unrotated"
+        "Follow Camera",
+        "Unrotated",
+        "Use EXIF"
       ]
     ]
   ],
@@ -40,34 +41,34 @@
       "value": "0x167b0000"
     }
   ],
-  "sha256": "fa107e119c403e62580afb99be8e23121cb12a427a97d8a9661dbaa788c47f64",
+  "sha256": "69cd22186f3782c3baa44388a1f87dffa8b260577f087a6f83c7cbc34155cdf5",
   "symbols": {
-    "__smod_bss": 6232,
+    "__smod_bss": 6472,
     "pa_begin": 769,
-    "pa_changes": 3251,
-    "pa_clear": 4631,
+    "pa_changes": 3287,
+    "pa_clear": 4787,
     "pa_copy": 947,
     "pa_discover": 1029,
     "pa_draw": 1217,
     "pa_end": 801,
-    "pa_focus": 4381,
+    "pa_focus": 4417,
     "pa_fs": 536,
     "pa_life": 1,
     "pa_obj": 544,
     "pa_photo": 1753,
-    "pa_read": 2277,
-    "pa_selected": 2145,
-    "pa_shape": 2883,
-    "pa_spans": 3161,
-    "pa_surface": 2537,
-    "pa_tick": 4761,
-    "pa_valid": 2841,
+    "pa_read": 2313,
+    "pa_selected": 2177,
+    "pa_shape": 2919,
+    "pa_spans": 3197,
+    "pa_surface": 2573,
+    "pa_tick": 4825,
+    "pa_valid": 2877,
     "pa_view": 540,
-    "st_copy": 5223,
-    "st_frame": 5541,
-    "st_len": 5295,
-    "st_photo_path": 5313,
-    "st_quot": 5243,
-    "st_zero": 5207
+    "st_copy": 5453,
+    "st_frame": 5773,
+    "st_len": 5525,
+    "st_photo_path": 5545,
+    "st_quot": 5473,
+    "st_zero": 5437
   }
 }

@@ -18,7 +18,7 @@ DIGESTS = {
 }
 CONFIG = [
     ("Frame color", 0, ["Green", "Yellow"]),
-    ("Rotation", 0, ["Use EXIF", "Unrotated"]),
+    ("Rotation", 0, ["Follow Camera", "Unrotated", "Use EXIF"]),
 ]
 BSS = 160 * 1024
 

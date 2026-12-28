@@ -12,6 +12,19 @@ static unsigned settings(Playback *s) {
     return GET(&s->color) | ((unsigned)GET(&s->orientation) << 8);
 }
 
+enum { FOLLOW_CAMERA, UNROTATED, USE_EXIF };
+
+/* Sony's display turn is relative to the upright picture. Apply it after
+ * EXIF, preserving mirrored orientations and the original focus zone. */
+static unsigned orientation(unsigned exif, unsigned turn) {
+    static const uint8_t clockwise[] = {0, 6, 7, 8, 5, 2, 3, 4, 1};
+    if (!exif || exif > 8 || turn > 3)
+        return 0;
+    while (turn--)
+        exif = clockwise[exif];
+    return exif;
+}
+
 /* A failed restore must not free the old coordinates for a new photo. */
 static int hide(Playback *s) {
     if (!s->shown)
@@ -32,14 +45,17 @@ static int hide(Playback *s) {
 void pa_clear(Playback *s) {
     if (hide(s))
         s->shape.count = 0;
+    s->photo.af = 0;
     s->pending = 0;
     s->current[0] = 0;
 }
 
 void pa_tick(Playback *s) {
     char path[PA_PATH];
-    unsigned choice = settings(s);
-    if ((choice & ~0x101u) || !pa_selected(&s->bus, path)) {
+    unsigned choice = settings(s), mode = choice >> 8;
+    unsigned turn = 0, latest = 0;
+    if ((choice & 255u) > 1 || mode > USE_EXIF ||
+        !pa_selected(&s->bus, path, mode == FOLLOW_CAMERA ? &turn : NULL)) {
         pa_clear(s);
         return;
     }
@@ -53,25 +69,39 @@ void pa_tick(Playback *s) {
         return; /* require the same selection on consecutive polls */
     }
     if (s->pending) {
-        StPhoto photo;
-        StRect rect;
-        int result = pa_read(s, path, &photo);
+        int result = pa_read(s, path, &s->photo);
         if (!result && --s->pending)
             return;
         s->pending = 0;
-        if (result != 1 || !st_frame(&photo, ST_PHOTO, choice & 256 ? 1 : 0, 0, 1, &rect) ||
+        if (result != 1)
+            s->photo.af = 0;
+    }
+    if (!s->photo.af)
+        return;
+    if (!s->shape.count || turn != s->turn) {
+        /* The saved pixels belong to the old shape until BOTH surfaces
+         * have been restored. No card I/O is needed for a turn. */
+        if (!hide(s))
+            return;
+        s->shape.count = 0;
+        unsigned orient = mode == UNROTATED ? 1 : orientation(s->photo.orientation, turn);
+        StRect rect;
+        if (!orient || !st_frame(&s->photo, ST_PHOTO, orient, 0, 1, &rect) ||
             !pa_shape(&s->shape, &rect, choice & 1 ? PA_YELLOW : PA_GREEN))
             return;
+        s->turn = turn;
     }
-    if (!s->shape.count)
-        return;
     PaPair pair;
     if (!pa_discover(&s->bus, &pair))
         return;
     /* File I/O and map enumeration may have outlived the original photo. */
-    if (!GET(&s->running) || settings(s) != choice || !pa_selected(&s->bus, path) ||
-        !same(path, s->current) || !pa_photo(&s->bus)) {
+    if (!GET(&s->running) || settings(s) != choice || !pa_selected(&s->bus, path, NULL) ||
+        !same(path, s->current) || !pa_photo(&s->bus, mode == FOLLOW_CAMERA ? &latest : NULL)) {
         pa_clear(s);
+        return;
+    }
+    if (latest != turn) {
+        hide(s);
         return;
     }
     s->shown = 1;

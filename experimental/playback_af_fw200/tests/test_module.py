@@ -76,9 +76,10 @@ class Package(unittest.TestCase):
         self.assertEqual(len(menu), 12 + 136*2 + 4)
         self.assertEqual(fnv(menu[:-4]), struct.unpack_from("<I", menu, len(menu)-4)[0])
         for i, row in enumerate([(b"Frame color", b"Green", b"Yellow"),
-                                 (b"Rotation", b"Use EXIF", b"Unrotated")]):
-            n, default, *fields = struct.unpack_from("<BB2x24s18s18s", menu, 12 + i*136)
-            self.assertEqual((n, default), (2, 0))
+                                 (b"Rotation", b"Follow Camera", b"Unrotated", b"Use EXIF")]):
+            fmt = "<BB2x24s" + "18s" * (len(row) - 1)
+            n, default, *fields = struct.unpack_from(fmt, menu, 12 + i*136)
+            self.assertEqual((n, default), (len(row) - 1, 0))
             self.assertEqual(tuple(v.rstrip(b"\0") for v in fields), row)
 
 

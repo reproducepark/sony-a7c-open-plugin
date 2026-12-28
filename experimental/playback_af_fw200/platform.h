@@ -26,8 +26,9 @@ typedef struct {
     PaBus bus;
     PaLayer layers[PA_N];
     PaShape shape;
+    StPhoto photo;
     char current[PA_PATH];
-    unsigned pending, shown, choice;
+    unsigned pending, shown, choice, turn;
     uint8_t head[ST_HEAD + 63];
 } Playback;
 
@@ -40,8 +41,8 @@ void pa_end(PaBus *bus);
 int pa_copy(PaBus *bus, void *dest, unsigned addr, unsigned bytes);
 int pa_discover(PaBus *bus, PaPair *pair);
 int pa_draw(PaBus *bus, const PaShape *shape, PaLayer *layer, uint32_t surface, int show);
-int pa_photo(PaBus *bus);
-int pa_selected(PaBus *bus, char *path);
+int pa_photo(PaBus *bus, unsigned *turn);
+int pa_selected(PaBus *bus, char *path, unsigned *turn);
 int pa_read(Playback *s, const char *name, StPhoto *photo);
 void pa_tick(Playback *s);
 void pa_clear(Playback *s);

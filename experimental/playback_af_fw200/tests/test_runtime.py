@@ -330,6 +330,104 @@ class Runtime(Arm):
         self.points()
         self.assertEqual(self.events.count("close"), 2)
 
+    def pose(self, turns):
+        # Quarter-turns requested by the single-photo view, after Sony's
+        # Display Rotation setting has been applied to the body orientation.
+        self.cpu.mem_write(PHOTO + 0x16c, words(turns))
+
+    def test_turn_same_photo_without_reading_again_or_leaving_a_trail(self):
+        self.ticks()
+        original = [bytes(self.cpu.mem_read(base, SIZE)) for base in SCREEN]
+        for turns, corner in [(3, (233, 338)), (2, (458, 344)),
+                              (1, (375, 98)), (0, (138, 104))]:
+            self.pose(turns)
+            self.ticks(1)
+            self.points((*corner, 0x1f5f))
+            for x, y in [(138, 104), (233, 338), (458, 344), (375, 98)]:
+                if (x, y) != corner:
+                    self.points((x, y, 0))
+        self.assertEqual(original, [bytes(self.cpu.mem_read(base, SIZE)) for base in SCREEN])
+        self.assertEqual(self.events.count("read"), 1)
+
+    def test_portrait_turn_cancels_file_rotation_and_survives_navigation(self):
+        self.filename = b"DSC00032.ARW"
+        self.content = raw((1500, 1000), orient=6)
+        self.ticks()
+        self.points((375, 98, 0x1f5f))
+        self.pose(3)
+        self.ticks(1)
+        self.points((138, 104, 0x1f5f), (375, 98, 0))
+        self.filename = b"DSC00031.JPG"
+        self.content = jpeg(point=(4500, 3000), orient=8)
+        self.ticks()
+        self.points((138, 104, 0x1f5f))
+        self.pose(1)
+        self.ticks(1)
+        self.points((458, 344, 0x1f5f), (138, 104, 0))
+        self.assertEqual(self.events.count("read"), 2)
+
+    def test_turn_during_read_never_draws_old_orientation(self):
+        self.during = lambda: self.pose(2)
+        self.ticks()
+        self.assertEqual(self.writes, 0)
+        self.ticks(1)
+        self.points((458, 344, 0x1f5f), (138, 104, 0))
+        self.assertEqual(self.events.count("read"), 1)
+
+    def test_every_exif_direction_and_display_turn_with_a_non_square_zone(self):
+        # Reference point in percent of the upright photo. Rotate these
+        # coordinates directly, independent of the module's EXIF mapping.
+        upright = [(20, 25), (80, 25), (80, 75), (20, 75),
+                   (25, 20), (75, 20), (75, 80), (25, 80)]
+        for exif, (x, y) in enumerate(upright, 1):
+            self.filename = f"DSC{exif:05}.JPG".encode()
+            self.content = jpeg(point=(1200, 1000), orient=exif, zone=(600, 800))
+            portrait = exif >= 5
+            for turn in range(4):
+                with self.subTest(exif=exif, turn=turn):
+                    self.pose(turn)
+                    self.ticks(1 if turn else 2)
+                    width, height = (56, 48) if portrait else (64, 96)
+                    cx = 178 + 284*x//100 if portrait else 640*x//100
+                    left, top = cx - width//2, 480*y//100 - height//2
+                    self.points((left, top, 0x1f5f),
+                                (left+width-1, top+height-1, 0x1f5f),
+                                (left-1, top, 0), (left, top-1, 0))
+                    x, y = 100-y, x
+                    portrait = not portrait
+        self.assertEqual(self.events.count("read"), 8)
+
+    def test_turn_preserves_firmware_redraw_and_does_not_revive_missing_af(self):
+        self.ticks()
+        for surface in SCREEN:
+            self.cpu.mem_write(surface + pixel(138, 104), b"\xff\xff")
+        self.pose(1)
+        self.ticks(1)
+        self.points((138, 104, 0xffff), (375, 98, 0x1f5f))
+        self.filename = b"DSC00030.JPG"
+        self.content = jpeg()
+        self.ticks()
+        self.pose(3)
+        self.ticks()
+        self.points((138, 104, 0xffff), (375, 98, 0), (233, 338, 0))
+        self.assertEqual(self.events.count("read"), 2)
+
+    def test_turn_with_lost_surface_or_invalid_view_state(self):
+        self.ticks()
+        self.maps = b""
+        self.pose(1)
+        self.ticks(1)
+        self.maps = NORMAL
+        self.pose(3)
+        self.ticks(1)
+        self.points((233, 338, 0x1f5f), (138, 104, 0), (375, 98, 0))
+        self.pose(0xffffffff)
+        self.ticks()
+        self.points()
+        self.pose(0)
+        self.ticks()
+        self.points((138, 104, 0x1f5f))
+
     def test_rotation_override_and_invalid_settings(self):
         self.content = jpeg(point=(1500, 1000), orient=6)
         self.ticks()
@@ -337,11 +435,17 @@ class Runtime(Arm):
         self.cpu.mem_write(BSS, b"\x01\x01")
         self.ticks()
         self.points((375, 98, 0), (138, 104, 0xff2f))
-        for settings in (b"\x02\x00", b"\x00\x02"):
+        self.pose(2)
+        self.ticks()
+        self.points((138, 104, 0xff2f))
+        self.cpu.mem_write(BSS, b"\x00\x02")
+        self.ticks()
+        self.points((375, 98, 0x1f5f), (138, 104, 0))
+        for settings in (b"\x02\x00", b"\x00\x03"):
             self.cpu.mem_write(BSS, settings)
             self.ticks()
             self.points()
-        self.assertEqual(self.events.count("read"), 2)
+        self.assertEqual(self.events.count("read"), 3)
 
     def test_wait_for_old_marker_restore_before_reading_next_photo(self):
         self.ticks()

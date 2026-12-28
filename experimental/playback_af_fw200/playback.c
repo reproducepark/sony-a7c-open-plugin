@@ -20,7 +20,7 @@ static int suspended_recorder(PaBus *bus, uint32_t ptr, uint32_t manager) {
            rec[9] == manager && rec[10] == pa_view + PA_MOVIE_REC_SECONDARY;
 }
 
-int pa_photo(PaBus *bus) {
+int pa_photo(PaBus *bus, unsigned *turn) {
     uint32_t flags = photo_flags();
     if (!flags)
         return 0;
@@ -52,8 +52,12 @@ int pa_photo(PaBus *bus) {
         obj[0] != pa_view + PA_PHOTO_VT || obj[6] != PA_PHOTO_ID ||
         obj[9] != manager || manager != WORD(pa_obj + PA_VIEW_MANAGER) || flags != photo_flags())
         return 0;
-    return (obj[1] == 5 && obj[8] == pa_view + PA_PHOTO_ACTIVE) ||
-           (obj[1] == 3 && obj[8] == pa_view + PA_PHOTO_POSTER);
+    if (!((obj[1] == 5 && obj[8] == pa_view + PA_PHOTO_ACTIVE) ||
+          (obj[1] == 3 && obj[8] == pa_view + PA_PHOTO_POSTER)))
+        return 0;
+    /* Follow Sony's playback decision, including the cases in which it
+     * suppresses rotation. Never request events or change sensor state. */
+    return !turn || (pa_copy(bus, turn, photo + PA_PHOTO_TURN, sizeof(*turn)) && *turn < 4);
 }
 
 /* ACT_FolderView supplies the DCF folder and filename. The visible
@@ -84,8 +88,8 @@ static unsigned drive(void) {
     return SONY(pa_fs, 0x18d51, unsigned, const char *)("/dev/mmca");
 }
 
-int pa_selected(PaBus *bus, char *path) {
-    if (!pa_photo(bus))
+int pa_selected(PaBus *bus, char *path, unsigned *turn) {
+    if (!pa_photo(bus, turn))
         return 0;
     unsigned letter = drive();
     if (letter < 'A' || letter > 'Z')
