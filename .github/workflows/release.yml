@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish (e.g. v1.0)'
+        description: 'Release tag to publish (e.g. v1.2.0)'
         required: true
 
 permissions:
@@ -30,6 +30,8 @@ jobs:
           echo "cb01b0365fe550f776161b5c57c140f173916a4b2cb8d975db6436a92ca48931  experimental/soft_skin_menu_fw200/SoftSkinMenu.mod" | sha256sum -c -
           echo "ece9dd1d58488da03de7d7191b29a6c252a349f0f43d0412cb7ebf5114674e0b  experimental/open_gate_fw200/zh/OpenGate32.mod" | sha256sum -c -
           echo "0aabebf44edd8f039ca95a49df43d16df94758dd70c2f22247b1329bd8fe5fe4  experimental/open_gate_fw200/en/OpenGate32.mod" | sha256sum -c -
+          echo "907e526c0c12eec9da272fca86107d06523558754073e22a2a95ef2ecf8ce369  experimental/remote_transfer_fw200/NativeT.mod" | sha256sum -c -
+          echo "98a194f06906a2c8a590f45a227f3f584ce97dba7f54983e4b3975bd55be8649  experimental/gallery_touch_fw200/GalleryTouch.mod" | sha256sum -c -
           cmp -s DEPLOY_FOR_AGENT.md release/v0.3-sd-boot/DEPLOY_FOR_AGENT.md
           cmp -s DEPLOY_FOR_AGENT_EN.md release/v0.3-sd-boot/DEPLOY_FOR_AGENT_EN.md
           cmp -s docs/MANUAL_INSTALL.md release/v0.3-sd-boot/MANUAL_INSTALL.md
@@ -43,7 +45,6 @@ jobs:
           ZIP_EN="a7c-open-plugin-${RELEASE_TAG}-sd-boot-en.zip"
           MODS_ZH="a7c-open-plugin-${RELEASE_TAG}-all-mods-zh.zip"
           MODS_EN="a7c-open-plugin-${RELEASE_TAG}-all-mods-en.zip"
-          OPT_ZIP="a7c-open-plugin-${RELEASE_TAG}-optional-mods.zip"
           mkdir -p dist
           python3 - <<'PY'
           import os, zipfile
@@ -87,18 +88,20 @@ jobs:
           core_mods = (
               "AspectCrop.mod",
               "FocusBracket.mod",
+              "GalleryTouch.mod",
+              "HistLevel.mod",
               "LookPicker.mod",
               "MenuTouchFull.mod",
               "RearLcd60fps.mod",
+              "RecTally.mod",
               "ScreenCal.mod",
               "ShutterSound.mod",
           )
           updated_mods = (
               "AspectCrop.mod",
-              "FocusBracket.mod",
-              "LookPicker.mod",
-              "ScreenCal.mod",
-              "ShutterSound.mod",
+              "GalleryTouch.mod",
+              "HistLevel.mod",
+              "RecTally.mod",
           )
 
           upd_zh_out = Path("dist") / f"a7c-open-plugin-{tag}-update-only-zh.zip"
@@ -127,19 +130,8 @@ jobs:
               for mod_name in core_mods:
                   zf.write(src / "sd_card_files_en" / "mods" / mod_name, arcname=f"mods/{mod_name}")
           print(f"Built {mods_en_out} ({mods_en_out.stat().st_size} bytes)")
-
-          og_dir = Path("experimental/open_gate_fw200")
-          ss_dir = Path("experimental/soft_skin_menu_fw200")
-          opt_out = Path("dist") / f"a7c-open-plugin-{tag}-optional-mods.zip"
-          with zipfile.ZipFile(opt_out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-              zf.write(og_dir / "README.md", arcname="OpenGate32/README_OpenGate32.md")
-              zf.write(og_dir / "zh" / "OpenGate32.mod", arcname="OpenGate32/zh/mods/OpenGate32.mod")
-              zf.write(og_dir / "en" / "OpenGate32.mod", arcname="OpenGate32/en/mods/OpenGate32.mod")
-              zf.write(ss_dir / "README.md", arcname="SoftSkinMenu/README_SoftSkinMenu.md")
-              zf.write(ss_dir / "SoftSkinMenu.mod", arcname="SoftSkinMenu/mods/SoftSkinMenu.mod")
-          print(f"Built {opt_out} ({opt_out.stat().st_size} bytes)")
           PY
-          (cd dist && sha256sum "${UPD_ZH}" "${UPD_EN}" "${ZIP_ZH}" "${ZIP_EN}" "${MODS_ZH}" "${MODS_EN}" "${OPT_ZIP}" > SHA256SUMS.txt)
+          (cd dist && sha256sum "${UPD_ZH}" "${UPD_EN}" "${ZIP_ZH}" "${ZIP_EN}" "${MODS_ZH}" "${MODS_EN}" > SHA256SUMS.txt)
           cat dist/SHA256SUMS.txt
 
       - name: Publish GitHub Release
@@ -151,7 +143,6 @@ jobs:
           ZIP_EN="a7c-open-plugin-${RELEASE_TAG}-sd-boot-en.zip"
           MODS_ZH="a7c-open-plugin-${RELEASE_TAG}-all-mods-zh.zip"
           MODS_EN="a7c-open-plugin-${RELEASE_TAG}-all-mods-en.zip"
-          OPT_ZIP="a7c-open-plugin-${RELEASE_TAG}-optional-mods.zip"
 
           python3 - <<'PY'
           import os, textwrap
@@ -165,51 +156,59 @@ jobs:
           > **唯一锁定**：**Sony α7C 一代（`ILCE-7C`）+ 原厂固件 `Ver. 2.00`**（`/version.txt == 39119_05.2021111501`）· 零系统分区写入，SD 根建空文件 `A7C_OFF` 可跳过，`--mode uninstall` 彻底还原。
 
           > [!IMPORTANT]
-          > **快速直链 · Quick Downloads（`v1.0` / `v1.0.1` 老用户免连 USB！）**
+          > **快速直链 · Quick Downloads（`v1.0` / `v1.1.0` 老用户升级 `.mod` 免连 USB；EVF 横线修复需按需连一次 USB 刷新底座！）**
           >
           > | 适用场景 | 🇨🇳 简体中文 | 🌍 English |
           > | --- | --- | --- |
-          > | **增量更新**（5 个新增/升级 `.mod`） | [下载 `update-only-zh.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/{tag}/a7c-open-plugin-{tag}-update-only-zh.zip) | [Download `update-only-en.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/{tag}/a7c-open-plugin-{tag}-update-only-en.zip) |
-          > | **完整安装**（6 件套底座 + 7 核心 `.mod`） | [下载 `sd-boot.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/{tag}/a7c-open-plugin-{tag}-sd-boot.zip) | [Download `sd-boot-en.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/{tag}/a7c-open-plugin-{tag}-sd-boot-en.zip) |
-          > | **全量 7 核心 `.mod` / 可选进阶包** | [下载 `all-mods-zh.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/{tag}/a7c-open-plugin-{tag}-all-mods-zh.zip) | [Download `all-mods-en.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/{tag}/a7c-open-plugin-{tag}-all-mods-en.zip) · [`optional-mods.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/{tag}/a7c-open-plugin-{tag}-optional-mods.zip) |
+          > | **增量更新**（4 个新增/升级 `.mod`） | [下载 `update-only-zh.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/{tag}/a7c-open-plugin-{tag}-update-only-zh.zip) | [Download `update-only-en.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/{tag}/a7c-open-plugin-{tag}-update-only-en.zip) |
+          > | **完整安装 / 按需刷新底座**（6 件套底座 + 10 核心 `.mod`） | [下载 `sd-boot.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/{tag}/a7c-open-plugin-{tag}-sd-boot.zip) | [Download `sd-boot-en.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/{tag}/a7c-open-plugin-{tag}-sd-boot-en.zip) |
+          > | **全量 10 核心 `.mod`**（切换语言 / 全量覆写） | [下载 `all-mods-zh.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/{tag}/a7c-open-plugin-{tag}-all-mods-zh.zip) | [Download `all-mods-en.zip`](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/download/{tag}/a7c-open-plugin-{tag}-all-mods-en.zip) |
 
-          | 更新插件 | 版本变化 | 核心亮点 |
+          | 本次更新组件 | 版本变化 | 核心亮点 |
           | --- | --- | --- |
-          | **`FocusBracket.mod`** | **🆕 `v2.5`** | 闭环 `FocusDist`（`A→B` / `当前→远`）+ 开环 `步进`、左下角大触控坞 + Touch AF 透传 + **翻转屏三组同步左置** |
-          | **`LookPicker.mod`** | `v2.3.1` → **`v2.4.0`** | 连续触控、三模式竖拖、滑条拖拽/连发、真 `drag-cancel`、**翻转屏左置**、**顶/背双波轮（不误改光圈）** |
-          | **`ScreenCal.mod`** | `v2.3.0` → **`v2.3.1`** | **翻转屏左置**（EVF 维持右侧）、关闭补刷、**顶/背双波轮切预设/调数值（不误改光圈）** |
-          | **`AspectCrop.mod`** | `v1.1` → **`v1.2`** | 9 档比例列表竖拖、翻页长按连发、真 `drag-cancel`、**LCD 翻转屏自动左置** |
-          | **`ShutterSound.mod`** | `v2.2` → **`v2.3`** | 移除丢点、4 行静默横向拖拽、真 `drag-cancel`、**翻转屏自动左置** |
+          | **`RecTally.mod`** | **🆕 `v1.0`** | **FX3 风格录制红框**（MIT、`AUTO_ON`、覆盖视频/S&Q/Direct REC、LCD/EVF 自适应、菜单/回放避让） |
+          | **`HistLevel.mod`** | **🆕 `v1.0`** | **拍照水平仪+实时直方图同显**（MIT、`DISP=水平仪` 下右下角悬浮 64 柱亮度直方图、Touch AF 透传） |
+          | **`GalleryTouch.mod`** | **🆕 PR #20 转正** | **回放全触控 + 真·双指捏合缩放**（`@reproducepark`、默认 **OFF** 按需开启、4 档捏合速度、9/25 索引） |
+          | **`AspectCrop.mod`** | `v1.2` → **`v1.3`** | **极简暗玻璃 UI + 3 行画幅滚轮 + 三态主控 + 双波轮 + 断裁自动续裁 + 6 张连拍队列 + 提速**（兼容 `CardPick`） |
+          | **`zvc_fl4.ko`（底座按需）** | `16,484 B` → **`17,240 B`** | **实时取景 3D-LUT 按需写入修复**：根治高对比/高强度滤镜下 EVF 中部跳动横线（**老用户按需更新**） |
 
           ## ✨ `{tag}` 更新要点
 
-          1. **新增第 7 个默认核心插件 `FocusBracket.mod` v2.5（`对焦包围` / `Focus Bracket`，MIT）**：
-             - **闭环模式**（`A→B 设点` / `当前→远`）：实时读取镜头 `FocusDist` 在屈光度（`1/距离`）空间等距推进，自动学习步幅与死区、防脉冲堆叠、静止后触发快门（约 `2~3 秒/张`）。
-             - **开环步进模式**（`步进`）：内置微距/静物/风光预设与试步微调，兼容不上报对焦距离的副厂头/转接环。
-             - **左下角大触控坞 + 主画面 Touch AF 透传**：支持 `[设起点 A]` `[设终点 B]` `[终点 ∞]`（AF 下自动瞬切 MF `0.35s` 读取真实焦距并切回 AF），运行中点屏或按 `MENU` 随时安全中止。
-          2. **翻转屏展开自动左置（全部 5 个悬浮插件）**：背屏向左翻出朝后观看时自动镜像到左侧方便左手操作；贴背、180° 自拍与 EVF 维持右侧。
-          3. **全浮层连续触控与防误触**：移除轮询丢点，落地竖向列表拖动、滑条/行内连续拖拽、长按连发（滑离停连发）与真 `drag-cancel`。
-          4. **顶/背双波轮映射（`LookPicker` v2.4.0 & `ScreenCal` v2.3.1）**：展开期间直接切滤镜/预设及调参并吞掉波轮事件（不误改光圈/ISO），收起即刻恢复原厂功能。
+          1. **新增 3 个默认核心插件（核心插件 `7 → 10` 个，总计仅 `193.2 KiB` ZH / `192.5 KiB` EN）**：
+             - **`RecTally.mod` v1.0（`录制红框` / `Rec Frame`，MIT）**：对标 FX3 录制强调显示，视频档 / S&Q / 拍照直按红点录视频时自动在最外沿显示醒目红框，保留全部原厂参数、LCD/EVF 自适应、`AUTO_ON` 无感常驻。
+             - **`HistLevel.mod` v1.0（`直方图+水平仪` / `Hist + Level`，MIT）**：拍照 `DISP = 水平仪` 时保留居中水平仪并在右下角悬浮原生 64 柱亮度直方图（~12.5 Hz 自适应防压扁），视频/菜单/回放与 5 大兄弟浮层自动退让。
+             - **`GalleryTouch.mod`（`Gallery Touch`，[@reproducepark](https://github.com/reproducepark) PR #20 正式转正）**：补齐回放单图滑动切图、DISP、9/25 索引点选/长按、**真·双指捏合缩放**（4 档 `Pinch speed`）与视频控制；默认 **OFF**，需在 `Mods → Gallery Touch → Mod Status → ON` 开启。
+          2. **`AspectCrop.mod` v1.3 全面重构与提速**：
+             - 极简中性暗玻璃单页 UI + 3 行循环画幅滚轮 + `[ 关闭 ] [ 仅遮罩 ] [ 遮罩+裁 ]` 三态主控 + 顶/背双波轮与 EVF 方向键盲操（零光圈泄露）。
+             - 修复回放打断后永久丢裁切（退出回放自动续裁）、新增 6 张连拍升序队列不漏图与坏图跳过；无损热循环与大块 I/O 优化（ARMv7 指令数 `-42%`、24MP 读卡轮次 `-73%`、写卡 `-50%`、空闲自动降频），输出路径维持 `SD:/CROP/<原文件名>`（100% 兼容 `CardPick`）。
+          3. **可选底座修复：`zvc_fl4.ko` 实时取景 3D-LUT 按需写入（根治 EVF 跳动横线）**：
+             - 消除高对比/高饱和滤镜下每秒 60 次抢占 3D-LUT 硬件缓冲区导致的 EVF 中部跳动横线，成片拍照路径 100% 直通；**仅需在乎 EVF 横线时连一次 USB 原地更新底座（不强制）**，现有 `v1.0`/`v1.1.0` 底座与全部 `.mod` 100% 兼容。
+          4. **可选与实验插件改为「先读注意事项页 → 页底下载」**：
+             - 本版本不再打包可选插件合集；`OpenGate32.mod`、`SoftSkinMenu.mod` 与 `NativeT.mod` 请统一先打开各自说明页阅读必读规则，再使用页面底部的直链下载。
 
           <details>
-          <summary><strong>📦 展开查看：升级指南、完整 9 插件对照表与致谢</strong></summary>
+          <summary><strong>📦 展开查看：升级指南、完整 10+3 插件对照表与致谢</strong></summary>
 
-          - **`v1.0` / `v1.0.1` 老用户（免连 USB）**：解压 `update-only-zh.zip` 或 `update-only-en.zip`（或全量 `all-mods-*.zip`），覆盖 `SD:/mods/` 并**拔电池静置 30 秒冷启动**即可。（6 件套底座、`MenuTouchFull.mod` v3.5.4、`RearLcd60fps.mod` v2.2 与可选包均未改动。）
-          - **`v0.3.x`～`v0.5.1` 老用户**：下载 `sd-boot.zip` / `sd-boot-en.zip` 原地覆盖重装（`--mode prepare-sd` + `--mode install --confirm-install` + 拔电池 30 秒，免卸载、免重装 Zadig、保留 `/ZVC/` 与 `/SOUNDS/`）。
+          - **仅更新 `.mod`（`v1.0` / `v1.1.0` 老用户免连 USB）**：解压 `update-only-zh.zip` 或 `update-only-en.zip`（4 个新增/升级 `.mod`；或全量 10 插件 `all-mods-*.zip`），覆盖 `SD:/mods/` 并**拔电池静置 30 秒冷启动**即可。
+          - **如需同步修复 EVF 跳动横线（按需更新底座） / `v0.3.x`～`v0.5.x` 老用户**：下载 `sd-boot.zip` / `sd-boot-en.zip`，运行 `--mode prepare-sd` + `--mode install --confirm-install` 原地覆盖新版 6 件套底座（`74,148 B`，免卸载、免重装 Zadig、保留 `/ZVC/` 与 `/SOUNDS/`），再**拔电池 30 秒冷启动**。
 
-          | 插件文件名 | 版本 / 菜单名（中 / 英） | 核心功能 | 所属包 |
+          | 插件文件名 | 版本 / 菜单名（中 / 英） | 核心功能 | 所属 / 入口 |
           | --- | --- | --- | --- |
           | `MenuTouchFull.mod` | `v3.5.4` · `Menu Touch Full` (`11.3 KiB`) | 原生全菜单触控（模型同步、1,500+ 弹窗、`Fn` 12 格、左侧列、确认弹窗） | 默认核心 |
-          | `LookPicker.mod` | **`v2.4.0`** · `Look Picker` (`63.9/63.8 KiB`) | 18 档标定、6 轴微调、`LOOK_LOG.TSV`、触控拖拽、左置与双波轮 | 默认核心（升级） |
-          | `AspectCrop.mod` | **`v1.2`** · `Aspect Crop` (`27.5/27.4 KiB`) | 9 档构图遮罩 + 无损 JPG 裁切至 `SD:/CROP/`、拖动/连发/左置 | 默认核心（升级） |
-          | `ShutterSound.mod` | **`v2.3`** · `快门音效` / `Shutter Sound` (`14.6 KiB`) | 3 音色 + `SD:/SOUNDS/*.bin`、静默拖拽、防误触、左置 | 默认核心（升级） |
-          | `ScreenCal.mod` | **`v2.3.1`** · `屏幕校色` / `Screen Cal` (`17.5 KiB`) | sRGB D65 / `[RGB]` 8 轴拖拽、双波轮、关闭补刷、左置 | 默认核心（升级） |
+          | `LookPicker.mod` | `v2.4.0` · `Look Picker` (`63.9/63.8 KiB`) | 18 档标定、6 轴微调、`LOOK_LOG.TSV`、触控拖拽、左置与双波轮 | 默认核心 |
+          | **`AspectCrop.mod`** | **`v1.3`** · `Aspect Crop` (`29.3 KiB`) | 9 档构图滚轮 + 三态主控 + 双波轮 + 无损裁切提速至 `SD:/CROP/` | 默认核心（**升级**） |
+          | `ShutterSound.mod` | `v2.3` · `快门音效` / `Shutter Sound` (`14.6 KiB`) | 3 音色 + `SD:/SOUNDS/*.bin`、静默拖拽、防误触、左置 | 默认核心 |
+          | `ScreenCal.mod` | `v2.3.1` · `屏幕校色` / `Screen Cal` (`17.5 KiB`) | sRGB D65 / `[RGB]` 8 轴拖拽、双波轮、关闭补刷、左置 | 默认核心 |
           | `RearLcd60fps.mod` | `v2.2` · `背屏 60fps` / `Rear LCD 60fps` (`944 B`) | 待机背屏真 59.94/50 fps 即时开关，零 `Backup.bin` 写入 | 默认核心 |
-          | **`FocusBracket.mod`** | **`v2.5`** · `对焦包围` / `Focus Bracket` (`34.9/34.5 KiB`) | 闭环/开环双模式对焦包围、左下角 Dock + Touch AF 透传 + 左置 | 默认核心（新增） |
-          | `OpenGate32.mod` | MIT · `OpenGate 3:2` (`6.9 KiB`) | 4K 24p NTSC 3:2 开放式取景（仅全幅拍照档操作，暖关机用 `OFF(130)` 还原） | 可选进阶 |
-          | `SoftSkinMenu.mod` | PR #5 · `Soft Skin Menu` (`288 B`) | 解锁相机设置 1 `14/14` 柔肤菜单（移除前须先设回「关」） | 可选实验 |
+          | `FocusBracket.mod` | `v2.5` · `对焦包围` / `Focus Bracket` (`34.9/34.5 KiB`) | 闭环/开环双模式对焦包围、左下角 Dock + Touch AF 透传 + 左置 | 默认核心 |
+          | **`RecTally.mod`** | **`v1.0`** · `录制红框` / `Rec Frame` (`2.4 KiB`) | FX3 风格录制强调红框（`AUTO_ON`、LCD/EVF 自适应、自动避让） | 默认核心（**新增**） |
+          | **`HistLevel.mod`** | **`v1.0`** · `直方图+水平仪` / `Hist + Level` (`4.3 KiB`) | 拍照水平仪 + 右下角实时亮度直方图同显（LCD/EVF、Touch AF 透传） | 默认核心（**新增**） |
+          | **`GalleryTouch.mod`** | **PR #20** · `Gallery Touch` (`13.9 KiB`) | 回放全触控 + 真·双指捏合缩放（默认 **OFF**，4 档捏合速度） | 默认核心（**转正**） |
+          | `OpenGate32.mod` | MIT · `OpenGate 3:2` | 4K 24p NTSC 3:2 开放式取景 | [先读注意事项 → 页底下载](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/experimental/open_gate_fw200/README.md) |
+          | `SoftSkinMenu.mod` | PR #5 · `Soft Skin Menu` | 解锁相机设置 1 `14/14` 柔肤菜单 | [先读注意事项 → 页底下载](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/experimental/soft_skin_menu_fw200/README.md) |
+          | `NativeT.mod` | PR #12 · `Remote T (USB)` | 同 USB 会话遥控相机并读取 SD 卡文件 | [先读注意事项 → 页底下载](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/experimental/remote_transfer_fw200/README.md) |
 
-          **特别致谢**：`@yj455211` & [`zxc8023xiao-cell/a7c-look-focus-dualexp`](https://github.com/zxc8023xiao-cell/a7c-look-focus-dualexp)（`FocusBracket.mod` 协议验证与闭环思路）、[@reproducepark](https://github.com/reproducepark)（PR #13 / PR #5）、`jerry`（[@jbera123](https://github.com/jbera123)，`zvc_fl4.ko` Issue #2 修复 & `OpenGate32.mod`）、[@niubima948-ctrl](https://github.com/niubima948-ctrl)（[CardPick](https://github.com/niubima948-ctrl/CardPick)）以及 [`THIRD_PARTY_NOTICES.md`](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/THIRD_PARTY_NOTICES.md) 列出的全部上游作者。
+          **特别致谢**：[@reproducepark](https://github.com/reproducepark)（PR #20 `GalleryTouch.mod`、PR #13 英文润色与离线音效工坊、PR #12 `NativeT.mod`、PR #5 `SoftSkinMenu.mod`）、`@yj455211` & [`zxc8023xiao-cell/a7c-look-focus-dualexp`](https://github.com/zxc8023xiao-cell/a7c-look-focus-dualexp)（`FocusBracket.mod`）、`jerry`（[@jbera123](https://github.com/jbera123)，`zvc_fl4.ko` & `OpenGate32.mod`）、[@niubima948-ctrl](https://github.com/niubima948-ctrl)（[CardPick](https://github.com/niubima948-ctrl/CardPick)）以及 [`THIRD_PARTY_NOTICES.md`](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/THIRD_PARTY_NOTICES.md) 列出的全部上游作者。
 
           </details>
 
@@ -221,20 +220,23 @@ jobs:
 
           > **Target Lock**: **Sony α7C Mark I (`ILCE-7C`) + Stock FW `Ver. 2.00` ONLY** · Zero firmware writes · Bypass via empty SD root `A7C_OFF` or remove via `--mode uninstall`.
 
-          1. **New 7th Core Plugin: `FocusBracket.mod` v2.5 (`Focus Bracket`, MIT)**: Dual-mode **Closed-Loop** (`A->B` / `Here->Far` diopter stepping with `FocusDist` learning & pre-shutter settle) and **Open-Loop** (`Step` presets for non-reporting lenses/adapters), with a thumb-friendly Floating Bottom Dock + 100% native Touch AF pass-through.
-          2. **Flip-Out Auto-Dock-Left (All 5 Overlay Mods)**: Automatically mirrors to the **left** side when the LCD flips out facing backward; stowed LCD, 180° selfie, and EVF stay on the right.
-          3. **Continuous Touch & Drag Overhaul**: Zero polling drops, vertical list drag, smooth slider/silent row drag, long-press repeat, and true `drag-cancel`.
-          4. **Dual-Dial Control (`LookPicker` v2.4.0 & `ScreenCal` v2.3.1)**: Top Dial + Rear Wheel switch looks/presets and tune values with zero Aperture/ISO leak; stock dial behavior returns immediately on close.
+          1. **3 New Default Core Plugins (`7 → 10` Core Mods, `192.5 KiB` EN / `193.2 KiB` ZH)**:
+             - **`RecTally.mod` v1.0 (`Rec Frame`, MIT)**: FX3-style vivid outer red border during active Movie / S&Q / Direct REC recording, preserving all shooting info, LCD/EVF adaptation, automatic Menu/Fn/Playback avoidance, and `AUTO_ON`.
+             - **`HistLevel.mod` v1.0 (`Hist + Level`, MIT)**: Co-displays a live 64-bar luminance histogram in the bottom-right corner alongside Sony's electronic level (`DISP = Level`), with LCD/EVF layouts and full Touch AF pass-through.
+             - **`GalleryTouch.mod` (`Gallery Touch`, by [@reproducepark](https://github.com/reproducepark), PR #20 promoted to core)**: Playback touch swipes, 9/25 index tap/hold, and **true two-finger pinch zoom** (4 `Pinch speed` levels). Starts **OFF** by default under `MENU → Mods → Gallery Touch`.
+          2. **`AspectCrop.mod` v1.3 Redesign & Performance Boost**: Minimalist translucent dark-gray glass UI, 3-row wrapping ratio roller, unified `[ Off ] [ Mask ] [ +Crop ]` control, dual-dial/D-pad control, Playback-interrupt auto-resume, 6-shot burst queue, and faster lossless MCU cropping (`-42%` ARMv7 instructions, `-73%` 24MP reads, `-50%` SD writes; keeps `SD:/CROP/<original_name>`).
+          3. **Optional Boot-Shell Fix (`zvc_fl4.ko` `17,240 B`, MIT)**: Eliminates EVF horizontal flickering lines under high-contrast/high-strength looks by switching Live-View 3D-LUT grid updates to one-shot writes. **Optional / on-demand** for existing `v1.0`/`v1.1.0` users — run `sd-boot-en.zip` `--mode install` once over USB only if you want the EVF fix; SD-only `update-only-en.zip` works without USB.
+          4. **Notice-First Experimental Mods**: The standalone optional bundle has been retired so users always review mandatory rules before downloading. Visit each guide and download at the bottom: [`OpenGate32`](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/experimental/open_gate_fw200/README.md) · [`SoftSkinMenu`](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/experimental/soft_skin_menu_fw200/README.md) · [`NativeT`](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/experimental/remote_transfer_fw200/README.md).
 
           <details>
           <summary><strong>📦 Expand: English Upgrade Steps, Bundle Contents & Credits</strong></summary>
 
-          - **Already on `v1.0` / `v1.0.1` (no USB needed)**: Extract `update-only-en.zip` (5 new/updated `.mod`s) into `SD:/mods/` and **pull the battery for `>= 30s`**.
-          - **Upgrading from `v0.3.x`–`v0.5.1`**: Use `sd-boot-en.zip` (`--mode prepare-sd` + `--mode install --confirm-install` + `>= 30s` battery pull; keeps Zadig, `/ZVC/`, and `/SOUNDS/`).
-          - **7 Release ZIPs**: `update-only-zh/en.zip` (5 updated `.mod`s), `sd-boot.zip` / `sd-boot-en.zip` (6-file boot shell + 7 core `.mod`s + `a7c_extra_11.bin` + Sound Studio HTML), `all-mods-zh/en.zip` (all 7 core `.mod`s), and `optional-mods.zip` (`OpenGate32` ZH/EN + `SoftSkinMenu`).
-          - **Credits**: `@yj455211` & [`zxc8023xiao-cell/a7c-look-focus-dualexp`](https://github.com/zxc8023xiao-cell/a7c-look-focus-dualexp), [@reproducepark](https://github.com/reproducepark) (PR #13 & PR #5), `jerry` ([@jbera123](https://github.com/jbera123)), [@niubima948-ctrl](https://github.com/niubima948-ctrl) ([CardPick](https://github.com/niubima948-ctrl/CardPick)), and all upstream authors in [`THIRD_PARTY_NOTICES.md`](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/THIRD_PARTY_NOTICES.md).
+          - **Already on `v1.0` / `v1.1.0` (mod update only, no USB needed)**: Extract `update-only-en.zip` (4 new/updated `.mod`s) into `SD:/mods/` and **pull the battery for `>= 30s`**.
+          - **Want the EVF horizontal-line fix (optional) or upgrading from `v0.3.x`–`v0.5.1`**: Use `sd-boot-en.zip` (`--mode prepare-sd` + `--mode install --confirm-install` + `>= 30s` battery pull; keeps Zadig, `/ZVC/`, and `/SOUNDS/`).
+          - **6 Clean Release ZIPs**: `update-only-zh/en.zip` (4 new/updated `.mod`s), `sd-boot.zip` / `sd-boot-en.zip` (6-file `74,148 B` boot shell + 10 core `.mod`s + `a7c_extra_11.bin` + Sound Studio HTML), and `all-mods-zh/en.zip` (all 10 core `.mod`s).
+          - **Credits**: [@reproducepark](https://github.com/reproducepark) (PR #20, #13, #12, #5), `@yj455211` & [`zxc8023xiao-cell/a7c-look-focus-dualexp`](https://github.com/zxc8023xiao-cell/a7c-look-focus-dualexp), `jerry` ([@jbera123](https://github.com/jbera123)), [@niubima948-ctrl](https://github.com/niubima948-ctrl) ([CardPick](https://github.com/niubima948-ctrl/CardPick)), and all upstream authors in [`THIRD_PARTY_NOTICES.md`](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/THIRD_PARTY_NOTICES.md).
 
-          > **License**: Strictly noncommercial under **PolyForm Noncommercial 1.0.0** (`LICENSE` & `NOTICE`). `FocusBracket.mod`, `OpenGate32.mod`, `RearLcd60fps.mod`, and `zvc_fl4.ko` are **MIT License**.
+          > **License**: Strictly noncommercial under **PolyForm Noncommercial 1.0.0** (`LICENSE` & `NOTICE`). `RecTally.mod`, `HistLevel.mod`, `AspectCrop.mod`, `FocusBracket.mod`, `OpenGate32.mod`, `RearLcd60fps.mod`, and `zvc_fl4.ko` are **MIT License**.
 
           </details>
 
@@ -253,16 +255,16 @@ jobs:
           PY
 
           if gh release view "${RELEASE_TAG}" >/dev/null 2>&1; then
-            gh release upload "${RELEASE_TAG}" "dist/${UPD_ZH}" "dist/${UPD_EN}" "dist/${ZIP_ZH}" "dist/${ZIP_EN}" "dist/${MODS_ZH}" "dist/${MODS_EN}" "dist/${OPT_ZIP}" "dist/SHA256SUMS.txt" --clobber
+            gh release upload "${RELEASE_TAG}" "dist/${UPD_ZH}" "dist/${UPD_EN}" "dist/${ZIP_ZH}" "dist/${ZIP_EN}" "dist/${MODS_ZH}" "dist/${MODS_EN}" "dist/SHA256SUMS.txt" --clobber
             gh release edit "${RELEASE_TAG}" \
               --draft=false \
               --prerelease=false \
               --latest \
-              --title "Sony α7C FW 2.00 SD-Boot ${RELEASE_TAG} (对焦包围 FocusBracket / 翻转屏自适应 / 触控与双波轮升级)" \
+              --title "Sony α7C FW 2.00 SD-Boot ${RELEASE_TAG} (录制红框 / 直方图水平仪 / 回放双指缩放 / AspectCrop v1.3 / EVF 横线修复)" \
               --notes-file dist/RELEASE_NOTES.md
           else
-            gh release create "${RELEASE_TAG}" "dist/${UPD_ZH}" "dist/${UPD_EN}" "dist/${ZIP_ZH}" "dist/${ZIP_EN}" "dist/${MODS_ZH}" "dist/${MODS_EN}" "dist/${OPT_ZIP}" "dist/SHA256SUMS.txt" \
+            gh release create "${RELEASE_TAG}" "dist/${UPD_ZH}" "dist/${UPD_EN}" "dist/${ZIP_ZH}" "dist/${ZIP_EN}" "dist/${MODS_ZH}" "dist/${MODS_EN}" "dist/SHA256SUMS.txt" \
               --latest \
-              --title "Sony α7C FW 2.00 SD-Boot ${RELEASE_TAG} (对焦包围 FocusBracket / 翻转屏自适应 / 触控与双波轮升级)" \
+              --title "Sony α7C FW 2.00 SD-Boot ${RELEASE_TAG} (录制红框 / 直方图水平仪 / 回放双指缩放 / AspectCrop v1.3 / EVF 横线修复)" \
               --notes-file dist/RELEASE_NOTES.md
           fi

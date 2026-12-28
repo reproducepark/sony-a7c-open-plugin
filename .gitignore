@@ -25,6 +25,8 @@ __pycache__/
 *.ld
 !experimental/remote_transfer_fw200/*.h
 !experimental/remote_transfer_fw200/native_t.ld
+!experimental/gallery_touch_fw200/*.h
+!experimental/gallery_touch_fw200/dispatch.S
 !experimental/playback_af_fw200/*.h
 !experimental/playback_af_fw200/bases.S
 experimental/playback_af_fw200/build/
