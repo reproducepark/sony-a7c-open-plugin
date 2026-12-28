@@ -1,6 +1,9 @@
 /* Read only the TIFF fields needed for a playback marker. The camera's
  * JPEG and ARW both store file-relative MakerNote offsets within the TIFF.
- * ARW can start directly with an IFD, without the JPEG's 12-byte signature. */
+ * ARW can start directly with an IFD, without the JPEG's 12-byte signature.
+ * Sony tag reference: Phil Harvey's ExifTool, Sony.pm (0x2027 and 0x2037).
+ * Playback feature reference: nolan2628/ZVE10-Plugin at 7214ac9c (GPLv3).
+ * See README.md for the source links and scope of each reference. */
 #include "overlay.h"
 
 typedef struct {

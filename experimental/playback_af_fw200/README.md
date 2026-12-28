@@ -5,6 +5,7 @@ recorded in an original JPG or ARW. It runs on the built-in LCD during
 single-photo playback on **ILCE-7C firmware 2.00** (`39119_05.2021111501`)
 with the [v1.1.0 SD loader](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/v1.1.0/README_EN.md).
 It starts **OFF**. The camera buttons are sufficient. Gallery Touch is optional.
+See [credits and redistribution](#credits-and-redistribution) before sharing the file.
 
 | Green, upper left | Yellow, lower right |
 | --- | --- |
@@ -54,6 +55,10 @@ Mods 再按 MENU 退出。模拟器中直接按 MENU 退出后切到 S 档，首
 单张回放原机 JPG 或 ARW 时，四角标记显示相机记录的对焦位置。相机有时会记录
 画面中心作为替代值，因此不能仅凭标记判断是否合焦。缺少有效坐标、放大、
 索引或直方图界面时不显示。卸载前设为 **OFF**，按上述关机步骤仅移除该文件。
+
+回放对焦框的功能和默认尺寸参考了 [nolan2628/ZVE10-Plugin](https://github.com/nolan2628/ZVE10-Plugin/tree/7214ac9c56267d2d6a95f0b501ff3da73f89c5e0)（GPLv3）。
+非商业分享时请使用下方带有 `--with-notices` 的打包命令，保留署名、许可和校验文件。
+相机只需 `mods/PlaybackAF.mod`。
 
 ## What the marker means
 
@@ -122,18 +127,45 @@ python3 release.py build/staged
 
 The build compares the module and [test manifest](tests/manifest.json)
 with the checked-in copies before running all 21 tests. The last command
-recreates the tested ZIP under `build/staged/` with one entry,
-`mods/PlaybackAF.mod`. It leaves the project's release bundles unchanged.
+recreates the single-entry trial ZIP for local comparison with the hashes above.
 
-## Credits
+## Credits and redistribution
 
-Community contribution by `@reproducepark` to
+Playback AF is a contribution by `@reproducepark` to
 [sony-a7c-open-plugin](https://github.com/waisiwei17/sony-a7c-open-plugin).
-The playback view constants come from [Gallery Touch](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20).
-The geometry, file helpers and test fixtures are adapted from the contributor's
-Shooting Tools prototype. This directory contains all the parts used here.
 
-Thanks to [ZVE10-Plugin](https://github.com/nolan2628/ZVE10-Plugin/tree/7214ac9c56267d2d6a95f0b501ff3da73f89c5e0)
-for the playback feature reference and [ExifTool](https://github.com/exiftool/exiftool/blob/master/lib/Image/ExifTool/Sony.pm)
-for the Sony tag definitions. See the project's [LICENSE](../../LICENSE)
-and [NOTICE](../../NOTICE).
+- **Playback behavior.** Thanks to `@nolan2628` and the contributors to
+  [ZVE10-Plugin](https://github.com/nolan2628/ZVE10-Plugin/tree/7214ac9c56267d2d6a95f0b501ff3da73f89c5e0)
+  ([GPLv3](https://github.com/nolan2628/ZVE10-Plugin/blob/7214ac9c56267d2d6a95f0b501ff3da73f89c5e0/LICENSE)).
+  Playback AF follows their [single-photo focus frame](https://github.com/nolan2628/ZVE10-Plugin/blob/7214ac9c56267d2d6a95f0b501ff3da73f89c5e0/src/zvp_pb_focus.c)
+  and [44 × 32 fallback with swapped dimensions for portrait display](https://github.com/nolan2628/ZVE10-Plugin/blob/7214ac9c56267d2d6a95f0b501ff3da73f89c5e0/include/zvp_pb_focus.h#L26-L29).
+  The α7C module polls the playback model, reads JPG and ARW headers and
+  draws four corners on the existing LCD surfaces.
+- **Sony metadata.** Phil Harvey's ExifTool documents
+  [FocusLocation](https://github.com/exiftool/exiftool/blob/1d9781837a899e285f3ee4a44929e0bfda5d1abf/lib/Image/ExifTool/Sony.pm#L1555-L1564)
+  and [FocusFrameSize](https://github.com/exiftool/exiftool/blob/1d9781837a899e285f3ee4a44929e0bfda5d1abf/lib/Image/ExifTool/Sony.pm#L1738-L1748).
+  [Sony.pm](https://github.com/exiftool/exiftool/blob/1d9781837a899e285f3ee4a44929e0bfda5d1abf/lib/Image/ExifTool/Sony.pm#L11972-L11977)
+  uses the same terms as Perl. The module contains its own C decoder.
+- **Reused α7C code.** [firmware.h](firmware.h) takes eleven constants from
+  [Gallery Touch at 5115568](https://github.com/reproducepark/sony-a7c-open-plugin/blob/5115568fe3ace89cada9232e6ad4cecb2388dcce/experimental/gallery_touch_fw200/firmware.h)
+  and renames the prefix. The photo layout, geometry, file helpers and
+  synthetic Exif generator come from the contributor's Shooting Tools prototype.
+- **Build tools.** The external Prism loader SDK provides the linker script
+  and SMOD v2 packer under the [MIT License](https://github.com/AlphaPrism-dev/prism-loader/blob/9db8837e238831e6dcabfca34293832d643fb744/LICENSE)
+  (copyright 2026 ivica00). The SDK, ExifTool and sample files stay outside the archive.
+
+For noncommercial redistribution, use the following command after the build.
+
+```sh
+python3 release.py build/staged --with-notices
+```
+
+Share `PlaybackAF-ILCE7C-FW200-with-notices.zip` intact. It includes the
+same module, the project's [PolyForm Noncommercial 1.0.0 license](../../LICENSE),
+[NOTICE](../../NOTICE), [third-party credits](../../THIRD_PARTY_NOTICES.md)
+and a package-specific `MANIFEST.sha256`. Only the module goes on the SD card.
+
+```text
+Required Notice: Copyright (c) 2026 Sony a7C (ILCE-7C) Open Plugin Project Contributors (https://github.com/waisiwei17/sony-a7c-open-plugin).
+Required Notice: Source repository https://github.com/waisiwei17/sony-a7c-open-plugin MUST be explicitly credited whenever any part of this project (scripts, tools, UI designs, documentation, reverse-engineering findings, or precompiled binaries) is referenced, adapted, or redistributed.
+```

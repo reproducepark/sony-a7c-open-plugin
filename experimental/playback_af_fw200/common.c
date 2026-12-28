@@ -1,3 +1,4 @@
+/* File and arithmetic helpers from @reproducepark's Shooting Tools core/common.c. */
 #include "photo.h"
 
 void st_zero(void *dst, uint32_t size) {

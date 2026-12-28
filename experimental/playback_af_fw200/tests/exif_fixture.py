@@ -1,4 +1,4 @@
-"""Synthetic ILCE-7C metadata for the packaged ARM decoder tests."""
+"""Synthetic ILCE-7C metadata adapted from Shooting Tools sim/exif.py."""
 import struct
 
 

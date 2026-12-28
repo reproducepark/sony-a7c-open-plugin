@@ -1,3 +1,4 @@
+/* Adapted from @reproducepark's Shooting Tools core/metadata.c. */
 #include "photo.h"
 
 static unsigned clip(unsigned center, unsigned extent, unsigned size) {
@@ -39,6 +40,8 @@ int st_frame(const StPhoto *m, uint32_t view, int orient, int flip,
         x = rw - x;
     if (orient == 3 || orient == 4 || orient == 7 || orient == 8)
         y = rh - y;
+    /* Follow the fallback dimensions and axis swap in nolan2628/ZVE10-Plugin
+     * (GPLv3), include/zvp_pb_focus.h at 7214ac9c. See README.md for credits. */
     unsigned bw = swap ? 32 : 44, bh = swap ? 44 : 32;
     if (m->box_w && m->box_h && m->box_w <= m->ref_w && m->box_h <= m->ref_h) {
         bw = st_quot((swap ? m->box_h : m->box_w) * w + rw / 2, rw);

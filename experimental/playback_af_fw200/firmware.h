@@ -1,5 +1,6 @@
 /* ILCE-7C FW 2.00 playback view IDs and library-relative offsets.
- * Subset of the Gallery Touch definitions (sony-a7c-open-plugin PR #20).
+ * From @reproducepark's Gallery Touch firmware.h at 5115568fe3ac (PR #20).
+ * The eleven GT_ constants used here have been renamed PA_.
  * Thumb function pointers include bit 0. */
 #ifndef PLAYBACK_AF_FIRMWARE_H
 #define PLAYBACK_AF_FIRMWARE_H
