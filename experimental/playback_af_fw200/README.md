@@ -1,6 +1,6 @@
 # Playback AF for the original α7C
 
-[`PlaybackAF.mod`](PlaybackAF.mod) draws four corners around the focus position
+`PlaybackAF.mod` draws four corners around the focus position
 recorded in an original JPG or ARW. It runs on the built-in LCD during
 single-photo playback on **ILCE-7C firmware 2.00** (`39119_05.2021111501`)
 with the [v1.1.0 SD loader](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/v1.1.0/README_EN.md).
@@ -8,9 +8,11 @@ It starts **OFF**. The camera buttons are sufficient. You can build and use
 Playback AF without [Gallery Touch (PR #20)](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20).
 See [credits and redistribution](#credits-and-redistribution) before sharing the file.
 
-**R3 is awaiting a camera test.** The new **Follow Camera** option moves the
-marker when Sony changes the display angle of the current still. R3 retains
-the Fn and Movie-dial playback fixes from R2.
+**R3 was tested on an original ILCE-7C running FW 2.00.** With **Follow
+Camera** enabled, the marker stayed on the subject as the camera turned.
+Playback stayed responsive throughout the [camera checks](#r3-camera-results).
+Read the setup notes and limitations before downloading the module at the
+bottom of this page.
 
 | Green, upper left | Yellow, lower right |
 | --- | --- |
@@ -24,7 +26,7 @@ lower-right marker leaves space for Sony's on-screen text.
 1. Check the model, firmware and existing **Mods** tab. Back up the card.
    Disconnect USB, turn the camera off, wait for the access lamp to go out
    and remove the battery for at least 30 seconds.
-2. Use a card reader to add only [`PlaybackAF.mod`](PlaybackAF.mod) at
+2. Use a card reader to add only `PlaybackAF.mod` at
    `SD:/mods/PlaybackAF.mod`. If upgrading, save the previous file on your PC
    and replace it. Keep only one copy on the card. Keep the existing loader.
    Eject the card safely, insert it, reinstall the battery and power on.
@@ -79,35 +81,36 @@ Playback AF alone. Confirm each marker first, then repeat these steps.
 
 **Movie to P in the emulator.** Returning to P and entering playback produced
 a completely black LCD in both the R2 run and a control run without any
-modules. This sequence still needs a physical camera check.
+modules. The camera completed this sequence with R3 without freezing.
 
 **Advancing while turned.** In a separate R3 run, arrow keys after a
 simulated turn left the photo counter and display angle stuck. The same
 thing happened with only the virtual orientation input and no Playback AF.
 Continuing to the Movie dial and menu in the R3 run produced a black LCD,
-so that run could not confirm deactivation. Check navigation while turned
-on the camera and stop testing if playback stops responding.
+so that run could not confirm deactivation. On the camera, navigation
+while turned and opening MENU after returning to landscape both worked.
 
 ## 中文速查
 
 仅限初代 α7C（ILCE-7C）固件 **2.00**，需已安装 v1.1.0 SD 加载器。
 备份卡内文件，断开 USB，关机并等读写灯熄灭，取下电池至少 30 秒。
-用读卡器将 [`PlaybackAF.mod`](PlaybackAF.mod) 放入 `SD:/mods/`，保留原有文件。
+请先阅读注意事项，再从本页底部下载。用读卡器将 `PlaybackAF.mod` 放入 `SD:/mods/`，保留原有文件。
 安全弹出后插卡、装回电池并开机。插件默认关闭，编译和使用均不依赖
 [Gallery Touch（PR #20）](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20)。
 
-R3 支持随相机转动更新标记，保留 R2 的 Fn 和视频档回放修复，仍待真机复测。
+贡献者已在初代 α7C（固件 2.00）上完成 R3 真机测试。转动机身时对焦框始终跟随原来的主体，
+竖握切换照片、回正后打开 MENU 均正常，测试期间未出现卡死。
 升级时请将旧版备份到电脑，再替换同名文件。用两张对焦位置不同的照片，分别在
 打开 Fn 后直接回放、视频档待机时回放、切回 P 档后回放，确认标记跟随照片移动。
 在模拟器中，从视频档切回 P 档后进入回放曾出现全黑画面，不加载任何插件时也能复现。
-该步骤仍需真机确认。
+真机使用 R3 从视频档切回 P 档后回放正常。
 
 进入 **Mods → Playback AF → Mod Status → ON**，用 **Frame color** 选择绿色或黄色。
 将相机的回放显示旋转设为自动，插件 **Rotation** 选 **Follow Camera**（默认）。
 分别用横拍、竖拍的照片，保持单张回放并向两侧转动机身，确认标记跟随原来的主体，
 回正后无残影。侧握时检查能否切换照片并打开菜单。相机关闭旋转时可选
 **Unrotated**，只按照片记录的方向显示时选 **Use EXIF**。
-模拟器中的背景色条不会旋转，仍需实机核对标记和主体是否对齐。
+模拟器中的背景色条不会旋转，标记与主体的对齐情况已在真机上确认。
 模拟转动后按方向键时，照片编号和角度有时不再更新，移除 Playback AF 后也能复现。
 继续切换至视频档并打开菜单时出现过黑屏。若真机回放无响应，请停止测试。
 用中键选 **`< Back`** 返回
@@ -143,15 +146,30 @@ Mods 再按 MENU 退出。模拟器中直接按 MENU 退出后切到 S 档，首
 
 ## Verification
 
-The hardware report applies to the [previous 6,612-byte build](https://github.com/reproducepark/sony-a7c-open-plugin/tree/0a6c50714a750151dae362007d1f218e4910a112/experimental/playback_af_fw200).
-The following checks cover the **6,948-byte R3 build** unless specified.
+### R3 camera results
+
+`@reproducepark` tested the **6,948-byte R3 build** on an original ILCE-7C
+running FW 2.00 with the v1.1.0 SD loader. No freezes occurred during these
+checks.
+
+- With **Display Rotation → Auto** and **Rotation → Follow Camera**, the
+  marker stayed on the same subject as the body turned in either direction.
+  Advancing to another photo while turned, returning to landscape and
+  opening MENU all worked.
+- Playback remained responsive after Fn, a shutter half-press, Movie standby
+  and switching back to P. The checks also covered Gallery Touch swipes,
+  zoom, index view and returning to a single photo.
+- The contributor checked JPG and ARW playback, both marker colors and
+  switching the module OFF.
+
+### Offline checks
 
 - A separate, emulator-only input fixture supplied four body orientations
   to Sony's input service on FW 2.00. The original single-photo view reported
   quarter-turns 0 → 3 → 2 → 1 → 0. R2 stayed at the top left. R3 moved
   through all four expected locations on the same still. The first and last
   LCD captures matched byte for byte. The emulator's color bars stayed fixed,
-  so alignment with a rotating subject still needs a physical camera.
+  so the contributor checked subject alignment on the camera.
 - The ARM tests check all eight EXIF directions at all four display angles,
   portrait ARW and JPG selection, a turn during I/O, and restoration of
   both LCD surfaces. The emulator input fixture is absent from the package.
@@ -177,7 +195,7 @@ The following checks cover the **6,948-byte R3 build** unless specified.
 | --- | --- |
 | `PlaybackAF.mod` | `69cd22186f3782c3baa44388a1f87dffa8b260577f087a6f83c7cbc34155cdf5` |
 | `PlaybackAF-ILCE7C-FW200-R3.zip` | `5459ace3acc7da6beb730226c425401362b754e785fb9a9590442831236fc50b` |
-| `PlaybackAF-ILCE7C-FW200-R3-with-notices.zip` | `f5eaeca28e281f8012fc75f1e9776360367022fbb6ef44cddcd4c866c9d479b3` |
+| `PlaybackAF-ILCE7C-FW200-R3-with-notices.zip` | `71a3ecfe52e5e37599af9673ef32b0096ef6e271cadde5bd4d5906ffd4be68f6` |
 
 ## Test and rebuild
 
@@ -250,3 +268,11 @@ and a package-specific `MANIFEST.sha256`. Only the module goes on the SD card.
 Required Notice: Copyright (c) 2026 Sony a7C (ILCE-7C) Open Plugin Project Contributors (https://github.com/waisiwei17/sony-a7c-open-plugin).
 Required Notice: Source repository https://github.com/waisiwei17/sony-a7c-open-plugin MUST be explicitly credited whenever any part of this project (scripts, tools, UI designs, documentation, reverse-engineering findings, or precompiled binaries) is referenced, adapted, or redistributed.
 ```
+
+## 下载 / Download
+
+仅限初代 ILCE-7C 固件 2.00。请先备份存储卡。插件默认关闭。
+Back up the card first. Use only on the original ILCE-7C with FW 2.00.
+The module starts OFF.
+
+[**下载 / Download `PlaybackAF.mod`**](PlaybackAF.mod?raw=true) · R3 · 6,948 B
