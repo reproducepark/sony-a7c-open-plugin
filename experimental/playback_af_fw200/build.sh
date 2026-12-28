@@ -28,3 +28,8 @@ if grep -Eq '^[[:space:]]*[[:xdigit:]]+:[[:space:]]+v[a-z][a-z0-9.]*[[:space:]]|
 fi
 PYTHONPATH="$sdk${PYTHONPATH:+:$PYTHONPATH}" "$py" pack.py "$out"
 sha256sum "$out/PlaybackAF.mod"
+if [[ ${1:-} == --test ]]; then
+    cmp "$out/PlaybackAF.mod" PlaybackAF.mod
+    cmp "$out/manifest.json" tests/manifest.json
+    "$py" -m unittest discover -s tests -v
+fi
