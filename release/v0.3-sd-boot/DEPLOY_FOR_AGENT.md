@@ -121,7 +121,7 @@ python -m venv .venv
 
 1. 让用户拔掉 USB 线 → 相机电源拨 `OFF` → **拔出电池静置 30 秒以上**；
 2. 确认插着刚才写好的 SD 卡、蓝牙保持开启，装回电池并开机；
-3. **静等约 10～20 秒**，按 `MENU` 验证顶栏第 7 页 **`Mods`**，逐一确认 10 个核心稳定模块：`Menu Touch Full`、`Look Picker` v2.4.0、`Aspect Crop` v1.3（暗玻璃单页、3 行画幅滚轮、三态主控、双波轮、无损裁切至 `SD:/CROP/`）、`快门音效`/`Shutter Sound` v2.3、`屏幕校色`/`Screen Cal` v2.3.1、`背屏 60fps`/`Rear LCD 60fps` v2.2、`对焦包围`/`Focus Bracket` v2.5、**`录制红框`/`Rec Frame` v1.0**（`AUTO_ON`）、**`直方图+水平仪`/`Hist + Level` v1.0** 以及 **`Gallery Touch`**（PR #20，默认 **OFF**，需按需在子菜单开启）。
+3. **静等约 10～20 秒**，按 `MENU` 验证顶栏第 7 页 **`Mods`**，逐一确认 10 个核心稳定模块：`Menu Touch Full`、`Look Picker` v2.4.0、`Aspect Crop` v1.3（暗玻璃单页、3 行画幅滚轮、三态主控、双波轮、无损裁切至 `SD:/CROP/`）、`快门音效`/`Shutter Sound` v2.3、`屏幕校色`/`Screen Cal` v2.3.1、`背屏 60fps`/`Rear LCD 60fps` v2.2、`对焦包围`/`Focus Bracket` v2.5、**`录制红框`/`Rec Frame` v1.0**（`AUTO_ON`）、**`直方图+水平仪`/`Hist + Level` v1.0** 以及 **`Gallery Touch`**（默认 **OFF**，可在子菜单中开启）。
    - *注：若刚开机太快按了 `MENU` 暂时只看到 6 页，退回取景画面多等几秒再按 `MENU` 即可。*
 4. **日常切换“插件卡 ↔ 普通卡恢复原厂”口诀**：请告知用户——更换普通卡恢复原厂 6 页签或换回插件卡启用时，**直接拔插一次电池**即是最干净、100% 稳定的切态方式。
 

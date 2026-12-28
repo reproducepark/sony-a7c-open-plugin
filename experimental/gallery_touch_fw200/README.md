@@ -2,11 +2,12 @@
 
 > **Core plugin since v1.2.0.** The [published v1.2.0 bundles](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/tag/v1.2.0)
 > contain the original [#20](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20) build.
-> This tree ships **200K** (19,876 bytes) in both languages of `sd-boot`,
-> `all-mods` and `update-only`. Both builds start **OFF**.
+> The [#25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25) update
+> (19,876 bytes) ships in both language editions of `sd-boot`, `all-mods`
+> and `update-only` built from this tree. Gallery Touch starts **OFF**.
 >
 > **自 v1.2.0 起预装的核心插件。** 已发布的 v1.2.0 压缩包包含 #20 初版。
-> 当前代码库的中英文完整包、全量插件包和增量包均使用 **200K**（19,876 字节）。
+> 从当前代码库构建的中英文完整包、全量插件包和增量包均包含 #25 更新版（19,876 字节）。
 > 两版默认均为**关闭**，可在 `Mods → Gallery Touch → Mod Status` 中开启。
 
 [GalleryTouch.mod](GalleryTouch.mod) adds touch controls for photo playback
@@ -25,8 +26,9 @@ the α7C II and the α7CR are unsupported.
 ## Installation and removal
 
 1. Check the firmware version under **MENU → Setup → Version**. Make sure
-   [SD boot](../../README_EN.md) is already installed. If your card already
-   has Gallery Touch 200K, skip to step 5. Otherwise, back up the card.
+   [SD boot](../../README_EN.md) is already installed. If Gallery Touch
+   already offers **Index swipe**, skip to step 5. Otherwise, back up
+   the card.
 2. Turn off any previous build of Gallery Touch and disconnect USB. Switch
    off the camera and wait for the access lamp to go out. Remove the battery
    for at least 30 seconds.
@@ -202,7 +204,7 @@ for 0.65–1.2 seconds, then lift your finger. The action runs once on release.
 
 ## Verification
 
-**Camera.** The camera owner confirmed that the supplied build (200K)
+**Camera.** The camera owner confirmed that the supplied `GalleryTouch.mod`
 worked on an original ILCE-7C running FW 2.00. The per-gesture comparisons
 below used simulated input. Touch coverage at the bezel and the speed of
 screen updates can vary on the camera.
@@ -241,7 +243,7 @@ before clipping. Sony's renderer keeps the pixel reference.
 <summary>Earlier playback checks from PR #20</summary>
 
 An earlier build sometimes stopped responding after a restart with
-Mod Status still ON. The 200H diagnostic build was retested on an
+Mod Status still ON. The revised diagnostic build was retested on an
 original ILCE-7C with firmware 2.00 and the English v1.0 SD loader.
 Photo navigation, DISP, touch selection in both indexes and two-finger
 zoom worked. The tester also reported success after using Fn,

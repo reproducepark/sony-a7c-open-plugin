@@ -61,7 +61,7 @@
 | **`FocusBracket.mod`** | `v2.5` · `Focus Bracket` | **In-Camera Focus Bracketing** (MIT): closed-loop `A->B` / `Here->Far` + open-loop `Step`, bottom Dock + Touch AF | `34.5 KiB` |
 | **`ScreenCal.mod`** | `v2.3.1` · `Screen Cal` | **Hardware LCD Calibration**: sRGB D65 presets + `[RGB]` 8-axis drag, dual dials, close flush (zero JPG/RAW impact) | `17.5 KiB` |
 | **`ShutterSound.mod`** | `v2.3` · `Shutter Sound` | **Custom Electronic Shutter Sounds**: 3 voices + pitch-preserving volume + `/SOUNDS/*.bin` + offline Sound Studio | `14.6 KiB` |
-| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md)** | `200K` · `Gallery Touch` | Proportional pinch zoom, optional double tap and page or row swipes in the 9- and 25-image indexes. Starts **OFF**. | `19.4 KiB` |
+| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md)** | **PR #25** · `Gallery Touch` | Proportional pinch zoom, optional double tap and page or row swipes in the 9- and 25-image indexes. Starts **OFF**. | `19.4 KiB` |
 | **`HistLevel.mod`** | **🆕 `v1.0`** · `Hist + Level` | **Level + Live Histogram** (MIT): bottom-right 64-bar luminance histogram alongside `DISP = Level` | `4.3 KiB` |
 | **`RecTally.mod`** | **🆕 `v1.0`** · `Rec Frame` | **FX3-Style REC Red Border** (MIT): Movie/S&Q/Direct REC border, LCD/EVF adaptive, `AUTO_ON` | `2.4 KiB` |
 | **`RearLcd60fps.mod`** | `v2.2` · `Rear LCD 60fps` | **60 fps Rear LCD Live-View** (MIT): true `59.94` (NTSC) / `50.00` (PAL) standby refresh, zero `Backup.bin` writes | `944 B` |
@@ -140,7 +140,7 @@ Copy `a7c_extra_11.bin` to `SD:/ZVC/`, then open **Look Picker → Packs → Sca
 
 ### Step 1: Pick the Right `v1.2.0` Bundle
 
-> The [published v1.2.0 ZIPs](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/tag/v1.2.0) include the original Gallery Touch build from [#20](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20). This tree includes **200K** from [#25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25). With SD boot installed, [replace just the mod](experimental/gallery_touch_fw200/README.md#installation-and-removal) to try it.
+> The [published v1.2.0 ZIPs](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/tag/v1.2.0) include the original Gallery Touch build from [#20](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20). For proportional pinch zoom and page swipes from [#25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25), [update just GalleryTouch.mod](experimental/gallery_touch_fw200/README.md#installation-and-removal) if you already have SD boot.
 
 | Who It's For | Direct Download | What's Inside |
 | --- | --- | --- |

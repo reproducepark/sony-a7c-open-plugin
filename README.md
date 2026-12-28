@@ -61,7 +61,7 @@
 | **`FocusBracket.mod`** | `v2.5` · `对焦包围` | **机内对焦包围**（MIT）：`A→B` / `当前→远` 闭环 + 开环 `步进`、左下角大触控坞 + Touch AF 透传 | `34.9 KiB` |
 | **`ScreenCal.mod`** | `v2.3.1` · `屏幕校色` | **硬件背屏校色**：sRGB D65 预设 + `[RGB]` 8 轴拖拽、双波轮、关闭补刷（不影响直出 JPG/RAW） | `17.5 KiB` |
 | **`ShutterSound.mod`** | `v2.3` · `快门音效` | **自定义电子快门音**：3 档内置音色 + 不变调音量 + `/SOUNDS/*.bin` 热换 + 离线音效工坊 | `14.6 KiB` |
-| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md)** | `200K` · `Gallery Touch` | 双指按比例缩放，双击可单独关闭，9 张和 25 张影像索引均可逐页或逐行浏览。默认**关闭**。 | `19.4 KiB` |
+| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md)** | **PR #25** · `Gallery Touch` | 双指按比例缩放，双击可单独关闭，9 张和 25 张影像索引均可逐页或逐行浏览。默认**关闭**。 | `19.4 KiB` |
 | **`HistLevel.mod`** | **🆕 `v1.0`** · `直方图+水平仪` | **水平仪与直方图同显**（MIT）：拍照 `DISP=水平仪` 下右下角悬浮实时 64 柱亮度直方图 | `4.3 KiB` |
 | **`RecTally.mod`** | **🆕 `v1.0`** · `录制红框` | **FX3 风格录制红框**（MIT）：视频/S&Q/Direct REC 外沿红框强调，LCD/EVF 自适应，`AUTO_ON` | `2.4 KiB` |
 | **`RearLcd60fps.mod`** | `v2.2` · `背屏 60fps` | **待机背屏真 60fps**（MIT）：解锁 `59.94` (NTSC) / `50.00` (PAL) 流畅取景，即时生效、零 `Backup.bin` 写入 | `944 B` |
@@ -141,7 +141,7 @@
 
 ### 第一步：按你的情况直接下载（`v1.2.0`）
 
-> [已发布的 v1.2.0 压缩包](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/tag/v1.2.0)包含 Gallery Touch 的 [#20](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20) 初版。当前代码库包含 [#25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25) 的 **200K** 版。已安装 SD 自启底座的用户可[单独替换插件](experimental/gallery_touch_fw200/README.md#installation-and-removal)。
+> [已发布的 v1.2.0 压缩包](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/tag/v1.2.0)包含 Gallery Touch 初版（[#20](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20)）。已安装 SD 自启底座的用户只需[单独更新 GalleryTouch.mod](experimental/gallery_touch_fw200/README.md#installation-and-removal)，即可使用 [#25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25) 新增的按比例缩放和滑动翻页功能。
 
 | 适用人群 | 推荐下载（直链） | 说明 |
 | --- | --- | --- |
