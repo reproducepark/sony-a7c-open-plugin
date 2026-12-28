@@ -189,7 +189,7 @@
 | **`OpenGate32.mod`** | `jerry / @jbera123` (MIT)<br>`optional-mods.zip`（中/英双版） | 4K 24p NTSC 4000 行全高 3:2 开放式取景 + SAR 27:32 + `tkhd` 3840×2560 | 仅限 **4K 24p NTSC**，须在**全幅拍照档**操作；暖关机前若未关闭，下次开机**勿直接按录制**，先切全幅拍照档点一次显示 `OFF(130)` 还原。详见 [`README`](experimental/open_gate_fw200/README.md)。 |
 | **`SoftSkinMenu.mod`** | `@reproducepark` (PR #5)<br>`optional-mods.zip`（`288 B`） | 解锁相机设置 1 第 `14/14` 页「柔肤效果」隐藏菜单（仅影响静态 JPG） | 首次开启后须退出并重开 `MENU` 才显示；**移除插件前务必先在菜单将柔肤设回「关」**。详见 [`README`](experimental/soft_skin_menu_fw200/README.md)。 |
 | **[`NativeT.mod`](experimental/remote_transfer_fw200/NativeT.mod)** | `@reproducepark` (PR #12)<br>独立实验（不入 Release ZIP） | 同 USB 会话遥控相机并读取 SD 卡文件（需配套 `CrSdkControlMode_RemoteTransfer` 应用） | 先备份存储卡；默认**关**且切换写回自身文件；冷启动后先开/关一次 `MENU` 再连 USB，切换前断开 USB。详见 [`README`](experimental/remote_transfer_fw200/README.md#setup-and-removal)。 |
-| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/GalleryTouch.mod)** | `@reproducepark` (PR #20)<br>独立实验（14,196 B，不入 Release ZIP） | 滑动切换照片和显示信息（DISP），在 9 张或 25 张索引中点选缩略图，双指缩放 | **仅限初代 α7C（ILCE-7C）固件 2.00**。默认**关**。请开启触摸操作。若开机后手势无响应，请用实体 `MENU` 键打开再关闭菜单。详见[安装说明](experimental/gallery_touch_fw200/README.md#installation-and-removal)和[放大初始放大倍率](experimental/gallery_touch_fw200/README.md#initial-zoom)。 |
+| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/GalleryTouch.mod)** | `@reproducepark` (PR #20)<br>独立实验版（19,876 B，不含在发布包内） | 滑动切换照片或显示信息（DISP）。双指缩放，关闭双击后仍可单指拖动放大的照片。在 9 张或 25 张影像索引中，点按缩略图可选图，上下滑动可逐页或逐行浏览，拖动左侧栏可连续翻页。 | **仅限初代 α7C（ILCE-7C）固件 2.00**。默认**关**。请开启触摸操作。若开机后手势无响应，请用实体 `MENU` 键打开再关闭菜单。详见[安装说明](experimental/gallery_touch_fw200/README.md#installation-and-removal)和[缩放设置](experimental/gallery_touch_fw200/README.md#initial-zoom)。 |
 
 ---
 
