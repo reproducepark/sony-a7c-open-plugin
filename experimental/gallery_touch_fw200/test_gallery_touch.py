@@ -671,7 +671,7 @@ class GalleryTouch(unittest.TestCase):
             # A new overlay can appear after the last move. Flip each status
             # bit other than PB itself and the observed 0x20000 variant.
             before = len(m.calls)
-            for bit in sorted(set(range(32)) - {4, 17}):
+            for bit in sorted(set(range(32)) - {4, 15, 17}):
                 for dx in (-245, -64, 64, 105, 245):
                     m.send(PRESS)
                     m.send(MOVE, 320 + dx)
@@ -829,11 +829,16 @@ class GalleryTouch(unittest.TestCase):
 
     def test_wb_variants_do_not_authorize_overlays_or_other_flags(self):
         m = self.active()
-        for bit in sorted(set(range(32)) - {4, 10, 16, 17, 24, 25, 26}):
+        for bit in sorted(set(range(32)) - {4, 10, 15, 16, 17, 24, 25, 26}):
             with self.subTest(extra_flag=hex(1 << bit)):
                 m.put(m.status, 0x30410 | (1 << bit))
                 m.swipe()
                 self.assertEqual(m.calls, [])
+        # Issue #27 real-world snapshot: 0x00038410 (bit 15 non-zero EV dial + WB + FocusDist)
+        m_ev = self.active()
+        m_ev.put(m_ev.status, 0x00038410)
+        m_ev.swipe()
+        self.assertEqual(m_ev.keys, [RIGHT])
         m.put(m.status, 0x30410)
         for at, value in [(TABLE + 8, 0x28), (PHOTO + 4, 7),
                           (m.view + R.MOVIE_FLAG, 2), (m.view + R.MOVIE_FLAG, 1)]:

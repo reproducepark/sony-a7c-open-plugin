@@ -1,7 +1,7 @@
 # AI Agent 零失误安全部署与升级手册 — Sony α7C (ILCE-7C FW 2.00) `v1.2.0`
 
 > **官方发布地址**：**[https://github.com/waisiwei17/sony-a7c-open-plugin](https://github.com/waisiwei17/sony-a7c-open-plugin)**
-> **当前发行内容**：SD 卡脱机自动加载底座（6 件套共 `74,148 B`，含 `jerry / @jbera123` 加固并在 `v1.2.0` 修复实时取景 3D-LUT SRAM 按需写入消除 EVF 横线的 `zvc_fl4.ko` `17,240 B`）+ **10 个稳定核心 `.mod`（提供中/英文双发行包）**：**`MenuTouchFull` v3.5.4** + **`LookPicker` v2.4.0** + **`AspectCrop` v1.3（重构提速版）** + **`ShutterSound` v2.3** + **`ScreenCal` v2.3.1** + **`RearLcd60fps` v2.2** + **`FocusBracket` v2.5** + **`RecTally` v1.0（`录制红框` / `Rec Frame`，MIT）** + **`HistLevel` v1.0（`直方图+水平仪` / `Hist + Level`，MIT）** + **`GalleryTouch` v1.1（PR #20 / #25 + MR 1/2/3 修复，默认 OFF）**
+> **当前发行内容**：SD 卡脱机自动加载底座（6 件套共 `74,148 B`，含 `jerry / @jbera123` 加固并在 `v1.2.0` 修复实时取景 3D-LUT SRAM 按需写入消除 EVF 横线的 `zvc_fl4.ko` `17,240 B`）+ **10 个稳定核心 `.mod`（提供中/英文双发行包）**：**`MenuTouchFull` v3.5.4** + **`LookPicker` v2.4.0** + **`AspectCrop` v1.3（重构提速版）** + **`ShutterSound` v2.3** + **`ScreenCal` v2.3.1** + **`RearLcd60fps` v2.2** + **`FocusBracket` v2.5** + **`RecTally` v1.0（`录制红框` / `Rec Frame`，MIT）** + **`HistLevel` v1.0（`直方图+水平仪` / `Hist + Level`，MIT）** + **`GalleryTouch` v1.1.1（PR #20 / #25 + MR 1/2/3 & 非零 EV 修复，默认 OFF）**
 > *(可选/实验模块 `OpenGate32.mod`、`SoftSkinMenu.mod`、`NativeT.mod` 不打入默认 ZIP，请引导用户先阅读仓库 `experimental/*/README.md` 全部注意事项后再于页面底部下载；English guide: `DEPLOY_FOR_AGENT_EN.md`)*
 > **可审计安全性**：部署器 `deploy_a7c_sd_boot.py` 与 `vendor_usb/` **全明文开源**，内置固件双重版本锁、第三方钩子冲突硬拦截与 `MANIFEST.sha256` 校验，**绝不触碰 `/usr`、`/system` 或任何原厂固件分区**，且随时支持一键 `--mode uninstall` 彻底还原。
 
@@ -121,7 +121,7 @@ python -m venv .venv
 
 1. 让用户拔掉 USB 线 → 相机电源拨 `OFF` → **拔出电池静置 30 秒以上**；
 2. 确认插着刚才写好的 SD 卡、蓝牙保持开启，装回电池并开机；
-3. **静等约 10～20 秒**，按 `MENU` 验证顶栏第 7 页 **`Mods`**，逐一确认 10 个核心稳定模块：`Menu Touch Full`、`Look Picker` v2.4.0、`Aspect Crop` v1.3（暗玻璃单页、3 行画幅滚轮、三态主控、双波轮、无损裁切至 `SD:/CROP/`）、`快门音效`/`Shutter Sound` v2.3、`屏幕校色`/`Screen Cal` v2.3.1、`背屏 60fps`/`Rear LCD 60fps` v2.2、`对焦包围`/`Focus Bracket` v2.5、**`录制红框`/`Rec Frame` v1.0**（`AUTO_ON`）、**`直方图+水平仪`/`Hist + Level` v1.0** 以及 **`Gallery Touch` v1.1**（默认 **OFF**，可在子菜单中开启）。
+3. **静等约 10～20 秒**，按 `MENU` 验证顶栏第 7 页 **`Mods`**，逐一确认 10 个核心稳定模块：`Menu Touch Full`、`Look Picker` v2.4.0、`Aspect Crop` v1.3（暗玻璃单页、3 行画幅滚轮、三态主控、双波轮、无损裁切至 `SD:/CROP/`）、`快门音效`/`Shutter Sound` v2.3、`屏幕校色`/`Screen Cal` v2.3.1、`背屏 60fps`/`Rear LCD 60fps` v2.2、`对焦包围`/`Focus Bracket` v2.5、**`录制红框`/`Rec Frame` v1.0**（`AUTO_ON`）、**`直方图+水平仪`/`Hist + Level` v1.0** 以及 **`Gallery Touch` v1.1.1**（默认 **OFF**，可在子菜单中开启）。
    - *注：若刚开机太快按了 `MENU` 暂时只看到 6 页，退回取景画面多等几秒再按 `MENU` 即可。*
 4. **日常切换“插件卡 ↔ 普通卡恢复原厂”口诀**：请告知用户——更换普通卡恢复原厂 6 页签或换回插件卡启用时，**直接拔插一次电池**即是最干净、100% 稳定的切态方式。
 

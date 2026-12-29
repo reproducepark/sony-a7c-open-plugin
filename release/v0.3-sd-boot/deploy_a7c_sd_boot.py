@@ -220,7 +220,7 @@ SD_CARD_ARTIFACTS: tuple[SdFileSpec, ...] = (
         rel_src="sd_card_files/mods/GalleryTouch.mod",
         sd_rel_dest="mods/GalleryTouch.mod",
         expected_bytes=19932,
-        expected_sha256="f6a0c6af5e1f438ebb35e99a677839e78e4e368eb3795f5a0c1caab59f59f6fd",
+        expected_sha256="0dcea95de1e43e95bf0585adeb9c93d5cebcb92bcfdb5e851129fd3c07a8f3d5",
     ),
     SdFileSpec(
         rel_src="sd_card_files/ZVC/a7c_extra_11.bin",
@@ -290,7 +290,7 @@ SD_CARD_ARTIFACTS_EN: tuple[SdFileSpec, ...] = (
         rel_src="sd_card_files/mods/GalleryTouch.mod",
         sd_rel_dest="mods/GalleryTouch.mod",
         expected_bytes=19932,
-        expected_sha256="f6a0c6af5e1f438ebb35e99a677839e78e4e368eb3795f5a0c1caab59f59f6fd",
+        expected_sha256="0dcea95de1e43e95bf0585adeb9c93d5cebcb92bcfdb5e851129fd3c07a8f3d5",
     ),
     SdFileSpec(
         rel_src="sd_card_files/ZVC/a7c_extra_11.bin",

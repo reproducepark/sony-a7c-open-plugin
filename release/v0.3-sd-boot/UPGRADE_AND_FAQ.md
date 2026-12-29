@@ -8,7 +8,7 @@
 ## 🚀 升级到 `v1.2.0` 一键指南
 
 > [!IMPORTANT]
-> **`v1.2.0` 核心插件扩充至 10 个：新增 `RecTally.mod` v1.0（录制红框）、`HistLevel.mod` v1.0（水平仪+直方图同显）、`GalleryTouch.mod` v1.1（回放全触控+按比例双指缩放+索引翻页+MR 1/2/3 修复，默认 OFF），全面重构提速 `AspectCrop.mod` v1.3，并可选更新底座 `zvc_fl4.ko`（`17,240 B`）根治高对比滤镜下 EVF 跳动横线！**
+> **`v1.2.0` 核心插件扩充至 10 个：新增 `RecTally.mod` v1.0（录制红框）、`HistLevel.mod` v1.0（水平仪+直方图同显）、`GalleryTouch.mod` v1.1.1（回放全触控+按比例双指缩放+索引翻页+MR 1/2/3 与非零 EV 拨盘修复，默认 OFF），全面重构提速 `AspectCrop.mod` v1.3，并可选更新底座 `zvc_fl4.ko`（`17,240 B`）根治高对比滤镜下 EVF 跳动横线！**
 > - **已是 `v1.0` / `v1.1.0` 的用户（仅更新 `.mod`，免连 USB）**：直接下载 4 插件增量包 `a7c-open-plugin-v1.2.0-update-only-zh.zip`（英文 `update-only-en.zip`，或全量 10 插件 `all-mods-*.zip`），解压覆盖 `SD:/mods/` 并**拔电池 30 秒冷启动**即可。
 > - **如需同步获取 EVF 横线修复（按需，非强制），或 `v0.3.x`～`v0.5.x` 老用户**：按下方步骤用 `sd-boot*.zip` 原地覆写一次底座（`74,148 B`，免卸载、免重装 Zadig、保留 `/ZVC/` 与 `/SOUNDS/`）。
 
@@ -27,7 +27,7 @@
 
 | 用户类型 | 升级前准备工作 | 操作步骤 | 升级后效果 |
 | --- | --- | --- | --- |
-| **0. 已安装过 `v1.0` / `v1.1.0` SD 自启版** | 仅更新插件：下载 `a7c-open-plugin-v1.2.0-update-only-zh.zip` 或 `update-only-en.zip`（4 个新增/升级 `.mod`；或全量 `all-mods-*.zip`）；如需 EVF 横线修复（**按需**）改用 `sd-boot*.zip` | ① **仅更新插件免连 USB！** 解压覆盖 `SD:/mods/` 并**拔电池静置 30 秒冷启动**<br>② **若需 EVF 横线修复**：再连一次 USB 跑 `install_windows.bat` 选 `[4]` 原地覆盖底座（`74,148 B`） | 获得 `RecTally.mod` v1.0、`HistLevel.mod` v1.0、`GalleryTouch.mod` v1.1（默认 OFF）、`AspectCrop.mod` v1.3 重构提速；刷底座后根治高对比滤镜下 EVF 跳动横线 |
+| **0. 已安装过 `v1.0` / `v1.1.0` SD 自启版** | 仅更新插件：下载 `a7c-open-plugin-v1.2.0-update-only-zh.zip` 或 `update-only-en.zip`（4 个新增/升级 `.mod`；或全量 `all-mods-*.zip`）；如需 EVF 横线修复（**按需**）改用 `sd-boot*.zip` | ① **仅更新插件免连 USB！** 解压覆盖 `SD:/mods/` 并**拔电池静置 30 秒冷启动**<br>② **若需 EVF 横线修复**：再连一次 USB 跑 `install_windows.bat` 选 `[4]` 原地覆盖底座（`74,148 B`） | 获得 `RecTally.mod` v1.0、`HistLevel.mod` v1.0、`GalleryTouch.mod` v1.1.1（默认 OFF）、`AspectCrop.mod` v1.3 重构提速；刷底座后根治高对比滤镜下 EVF 跳动横线 |
 | **0b. 已安装过 `v0.3.x` / `v0.4.0` / `v0.5.x` SD 自启版** | 无需卸载旧版、无需重装 Zadig 驱动！准备 `a7c-open-plugin-v1.2.0-sd-boot.zip`（或英文版 `sd-boot-en.zip`，保留原有 `/ZVC/` 与 `/SOUNDS/`） | ① 用读卡器运行 `--mode prepare-sd`（或 `install_windows.bat` 选 `[2]`）更新 10 个最新核心 `.mod`<br>② 如需无损裁切在根目录建 `CROP`、自定义快门音建 `SOUNDS`<br>③ 插线运行一次 `[3] check-only` + `[4] install` 原地覆盖新版 6 件套底座（`74,148 B`，含根治 Issue #2 与 EVF 横线的新 `zvc_fl4.ko`）<br>④ 拔线并**拔电池静置 30 秒以上冷启动** | 一次性获得全部 10 个核心稳定 `.mod`、无限次热切滤镜与 EVF 3D-LUT 按需写入修复，原有 `/ZVC/` 与 `/SOUNDS/` 完整保留 |
 | **1. 全新用户**（从未安装过） | 确认机型为 **α7C 一代（`ILCE-7C`）+ FW `2.00`**；开启蓝牙、关闭飞行模式、USB 设为大容量存储 | ① 用读卡器或 `--mode prepare-sd` 把 `mods/`（6 个核心 `.mod`）和 `ZVC/a7c_extra_11.bin` 写入 SD 卡<br>② 照 `DEPLOY_FOR_AGENT.md` 完成两阶段 Zadig `libusb-win32`（`054C:0D29` & `054C:0336`）<br>③ 运行一次 `--mode install --confirm-install`<br>④ 拔线并**拔电池 30 秒冷启动** | 插着插件 SD 卡开机约 10～20 秒自动出现第 7 页 `Mods`；后续加减插件或滤镜再也不用连电脑 |
 | **2. 本项目旧版纯 RAM 测试者**（`v0.1.x` / `v0.2.x`） | 无需卸载驱动！先**拔电池 30 秒**确保清干净旧版内存即可；原卡 `/ZVC/` 自用滤镜**完整保留** | ① 运行 `--mode prepare-sd --sd-dir <盘符>`（或手动把 `sd_card_files/` 拷入 SD 卡根目录）<br>② 连 USB 跑一次 `--mode install --confirm-install` 装入机身引导壳<br>③ 拔线拔电池冷启 | 告别每次重启重连电脑，保留已有全部 `/ZVC/` 滤镜包，一次性解锁 6 大核心插件与专属校色 |
@@ -47,7 +47,7 @@
 | `FocusBracket.mod` | `v2.5` · `对焦包围` / `Focus Bracket` (`34.9 KiB`) | **机内闭环/开环对焦包围**（`A→B`/`当前→远`/`步进`、左下角大触控坞 + Touch AF 透传 + 左置） | 默认核心 |
 | **`RecTally.mod`** | **`v1.0`** · `录制红框` / `Rec Frame` (`2.4 KiB`) | **FX3 风格录制红框**（视频/S&Q/Direct REC 外沿红框、LCD/EVF 自适应、菜单/回放避让、`AUTO_ON`） | 默认核心（**`v1.2.0` 新增**） |
 | **`HistLevel.mod`** | **`v1.0`** · `直方图+水平仪` / `Hist + Level` (`4.3 KiB`) | **水平仪+实时直方图同显**（拍照 `DISP=水平仪` 下右下角悬浮 64 柱亮度直方图、Touch AF 透传） | 默认核心（**`v1.2.0` 新增**） |
-| **`GalleryTouch.mod`** | **`v1.1`** · `Gallery Touch` (`19.5 KiB`) | 双指按比例缩放，双击可单独关闭，9/25 索引逐页或逐行浏览，已修复 MR 1/2/3 档回放触控（PR #25，默认 **OFF**） | 默认核心（`v1.2.0` 转正升级） |
+| **`GalleryTouch.mod`** | **`v1.1.1`** · `Gallery Touch` (`19.5 KiB`) | 双指按比例缩放，双击可单独关闭，9/25 索引逐页或逐行浏览，已修复 MR 1/2/3 档与非零曝光补偿拨盘回放触控（PR #25，默认 **OFF**） | 默认核心（`v1.2.0` 转正升级） |
 | `OpenGate32.mod` | MIT · `OpenGate 3:2` | 4K 24p NTSC 4000 行 3:2 开放式取景 | `experimental/open_gate_fw200/README.md`（先读再下） |
 | `SoftSkinMenu.mod` | PR #5 · `Soft Skin Menu` | 解锁相机设置 1 `14/14` 柔肤菜单（移除前须先设回「关」） | `experimental/soft_skin_menu_fw200/README.md`（先读再下） |
 | `NativeT.mod` | PR #12 · `Remote T (USB)` | 同 USB 会话遥控相机并读取 SD 卡文件 | `experimental/remote_transfer_fw200/README.md`（先读再下） |
@@ -117,7 +117,7 @@
 - **双波轮调节（`LookPicker` v2.4.0、`ScreenCal` v2.3.1、`AspectCrop` v1.3）**：展开侧栏期间，**顶部拨轮**与**背部转轮**直接用来调节微调数值 / 强度或切换滤镜、预设与画幅，插件会吞掉这两个拨轮事件——**绝不会误改光圈/ISO**；关闭侧栏后立刻 100% 恢复相机原厂波轮功能。
 
 ### Q14：`GalleryTouch`、`RecTally`、`HistLevel` 上机后怎么用？
-- **`GalleryTouch.mod` v1.1** 默认关闭。在 `MENU → Mods → Gallery Touch → Mod Status → ON` 开启后，可滑动切图、切换 DISP 或双指缩放；提供 `Pinch start`（按比例、最低倍率或相机设定的倍率）、`Double tap` 开关（关闭后仍可单指拖动放大的照片）、`Index swipe`（默认 `Page` 上下翻页，可改 `Rows` 逐行）与左侧栏连续翻页，并已修复 **MR 1/2/3** 档回放触控。*(回放上叠开 `ScreenCal` 拖动滑条时可能轻微带动照片；从子菜单 `< Back` 返回时主列表若暂显 3 行，按任意键即可刷新恢复。)*
+- **`GalleryTouch.mod` v1.1.1** 默认关闭。在 `MENU → Mods → Gallery Touch → Mod Status → ON` 开启后，可滑动切图、切换 DISP 或双指缩放；提供 `Pinch start`（按比例、最低倍率或相机设定的倍率）、`Double tap` 开关（关闭后仍可单指拖动放大的照片）、`Index swipe`（默认 `Page` 上下翻页，可改 `Rows` 逐行）与左侧栏连续翻页，并已修复 **MR 1/2/3** 档及**曝光补偿（EV）拨盘非 `0`** 时的回放触控。*(回放上叠开 `ScreenCal` 拖动滑条时可能轻微带动照片；从子菜单 `< Back` 返回时主列表若暂显 3 行，按任意键即可刷新恢复。)*
   - 在 9 张或 25 张影像索引中，新版默认上滑翻到下一页、下滑翻到上一页。将 `Index swipe` 设为 `Rows` 可恢复逐行移动。
 - **`RecTally.mod` v1.0（`录制红框`）**：默认 `AUTO_ON` 自动常驻，录像时（视频/S&Q/拍照直按红点）外沿自动亮红框，菜单/回放自动隐藏。
 - **`HistLevel.mod` v1.0（`直方图+水平仪`）**：在 `Mods` 开启 `水平仪联动` 后，拍照模式切至 `DISP = 水平仪` 即可在右下角同时看到实时亮度直方图。

@@ -1,11 +1,11 @@
-# Gallery Touch v1.1 for α7C FW 2.00
+# Gallery Touch v1.1.1 for α7C FW 2.00
 
-> **Core plugin `v1.1` in `v1.2.0`.** This updated build ([PR #25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25)
-> plus the ILCE-7C FW 2.00 **MR 1/2/3** mode-dial playback fix, 19,932 bytes)
+> **Core plugin `v1.1.1` in `v1.2.0`.** This updated build ([PR #25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25)
+> plus the ILCE-7C FW 2.00 **MR 1/2/3** mode-dial and **non-zero EV dial** playback fixes, 19,932 bytes)
 > ships in both language editions of the `v1.2.0` `sd-boot`, `all-mods`, and
 > `update-only` bundles. Gallery Touch starts **OFF**.
 >
-> **`v1.2.0` 核心预装 `v1.1`。** 本版本（PR #25 + **MR 1/2/3** 档回放触控修复，19,932 字节）
+> **`v1.2.0` 核心预装 `v1.1.1`。** 本版本（PR #25 + **MR 1/2/3** 档及**非零曝光补偿（EV）拨盘**回放触控修复，19,932 字节）
 > 已直接随 `v1.2.0` 中英文完整包、全量插件包和增量包分发；
 > 默认均为**关闭**，可在 `Mods → Gallery Touch → Mod Status` 中开启。
 
@@ -211,9 +211,10 @@ screen updates can vary on the camera.
 **Reproducible build.** The 19,932-byte `GalleryTouch.mod` passed all
 185 packed ARM tests both with and without the FW 2.00 libraries (including
 the **MR 1/2/3** mode-dial playback fix for `GT_PB_FLAGS` bits 24–26, with
-4-bit context encoding in `scale.h`). A clean build using those libraries
+4-bit context encoding in `scale.h`, and the **non-zero EV dial** fix for
+`GT_PB_FLAGS` bit 15 / `0x8000`). A clean build using those libraries
 reproduced the file byte for byte. Its SHA-256 before installation is
-`f6a0c6af5e1f438ebb35e99a677839e78e4e368eb3795f5a0c1caab59f59f6fd`.
+`0dcea95de1e43e95bf0585adeb9c93d5cebcb92bcfdb5e851129fd3c07a8f3d5`.
 
 **FW 2.00 playback in QEMU.** The emulator ran the original playback
 software and English v1.0 SD loader with synthetic photos.

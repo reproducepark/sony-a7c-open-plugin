@@ -61,7 +61,7 @@
 | **`FocusBracket.mod`** | `v2.5` · `Focus Bracket` | **In-Camera Focus Bracketing** (MIT): closed-loop `A->B` / `Here->Far` + open-loop `Step`, bottom Dock + Touch AF | `34.5 KiB` |
 | **`ScreenCal.mod`** | `v2.3.1` · `Screen Cal` | **Hardware LCD Calibration**: sRGB D65 presets + `[RGB]` 8-axis drag, dual dials, close flush (zero JPG/RAW impact) | `17.5 KiB` |
 | **`ShutterSound.mod`** | `v2.3` · `Shutter Sound` | **Custom Electronic Shutter Sounds**: 3 voices + pitch-preserving volume + `/SOUNDS/*.bin` + offline Sound Studio | `14.6 KiB` |
-| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md)** | **🆕 `v1.1`** · `Gallery Touch` | Proportional pinch zoom, optional double tap, 9/25 index page/row swipes, **MR 1/2/3** fix (PR #25). Starts **OFF**. | `19.5 KiB` |
+| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md)** | **🆕 `v1.1.1`** · `Gallery Touch` | Proportional pinch zoom, optional double tap, 9/25 index page/row swipes, **MR 1/2/3 & EV dial** fix (PR #25). Starts **OFF**. | `19.5 KiB` |
 | **`HistLevel.mod`** | **🆕 `v1.0`** · `Hist + Level` | **Level + Live Histogram** (MIT): bottom-right 64-bar luminance histogram alongside `DISP = Level` | `4.3 KiB` |
 | **`RecTally.mod`** | **🆕 `v1.0`** · `Rec Frame` | **FX3-Style REC Red Border** (MIT): Movie/S&Q/Direct REC border, LCD/EVF adaptive, `AUTO_ON` | `2.4 KiB` |
 | **`RearLcd60fps.mod`** | `v2.2` · `Rear LCD 60fps` | **60 fps Rear LCD Live-View** (MIT): true `59.94` (NTSC) / `50.00` (PAL) standby refresh, zero `Backup.bin` writes | `944 B` |
@@ -77,7 +77,7 @@
 - Enable **`Level Sync`** in `Mods` to co-display Sony's live 64-bar luminance histogram in the bottom-right corner whenever still-shooting `DISP` is set to the electronic level (~12.5 Hz adaptive scaling).
 - Supports both LCD and EVF viewports with 100% Touch AF pass-through; auto-hides in Movie mode, other `DISP` layouts, Menu, Playback, or when any of the 5 interactive overlays is active.
 
-#### 3. `GalleryTouch.mod` v1.1 (🆕 Core in `v1.2.0`, by `@reproducepark`, PR #20 / #25 + MR 1/2/3 fix)
+#### 3. `GalleryTouch.mod` v1.1.1 (🆕 Core in `v1.2.0`, by `@reproducepark`, PR #20 / #25 + MR 1/2/3 & EV dial fix)
 - Swipe to browse photos or change DISP. Pinch to zoom in proportion to finger spacing, start at the lowest level or keep Sony’s initial magnification. You can still pan with one finger when double tap is off.
 - In the 9- or 25-image index, tap or hold a thumbnail. Swipe up for the next page or down for the previous one. Choose `Index swipe → Rows` to move by rows or drag the left sidebar to browse several pages.
 - **Starts OFF by default**: enable via **`MENU → Mods → Gallery Touch → Mod Status → ON`**. Full gesture table and notes: [`experimental/gallery_touch_fw200/README.md`](experimental/gallery_touch_fw200/README.md). *(Note: dragging a `ScreenCal` slider over a playback photo may move the photo; pressing any button refreshes the main list if `< Back` temporarily shows 3 rows.)*
@@ -231,7 +231,7 @@ Extract **`sd-boot-en.zip`** (or `sd-boot.zip`) and send this prompt to your AI 
 │   ├── UPGRADE_AND_FAQ.md       # Upgrade matrix & FAQ
 │   └── assets/                  # Hero SVGs & 4 EXIF-free look boards
 ├── experimental/
-│   ├── gallery_touch_fw200/     # GalleryTouch.mod (v1.1, PR #20 / #25 + MR 1/2/3, default core in v1.2.0)
+│   ├── gallery_touch_fw200/     # GalleryTouch.mod (v1.1.1, PR #20 / #25 + MR 1/2/3 & EV dial, default core in v1.2.0)
 │   ├── open_gate_fw200/         # OpenGate32.mod (notice guide + bottom download)
 │   ├── remote_transfer_fw200/   # NativeT.mod (notice guide + bottom download)
 │   └── soft_skin_menu_fw200/    # SoftSkinMenu.mod (notice guide + bottom download)
@@ -254,7 +254,7 @@ Extract **`sd-boot-en.zip`** (or `sd-boot.zip`) and send this prompt to your AI 
 ## 🙏 Acknowledgements & Legal Notice
 
 Built with gratitude to the Sony BIONZ X open-source community and contributors:
-- **[@reproducepark](https://github.com/reproducepark)** — `GalleryTouch.mod` (v1.1, PR #20 / #25 + MR 1/2/3), `SoftSkinMenu.mod` (PR #5), English UI & offline English Sound Studio (PR #13), and `NativeT.mod` (PR #12)
+- **[@reproducepark](https://github.com/reproducepark)** — `GalleryTouch.mod` (v1.1.1, PR #20 / #25 + MR 1/2/3 & EV dial), `SoftSkinMenu.mod` (PR #5), English UI & offline English Sound Studio (PR #13), and `NativeT.mod` (PR #12)
 - **`@yj455211`** & **[`zxc8023xiao-cell/a7c-look-focus-dualexp`](https://github.com/zxc8023xiao-cell/a7c-look-focus-dualexp)** — `FocusBracket.mod` protocol verification & closed-loop `FocusDist` approach
 - **`jerry` ([@jbera123](https://github.com/jbera123))** — upgraded MIT `zvc_fl4.ko` (Issue #2 fix & zero-stack HDR gamma) and `OpenGate32.mod`
 - **[@niubima948-ctrl](https://github.com/niubima948-ctrl)** — companion Android app **[CardPick](https://github.com/niubima948-ctrl/CardPick)**

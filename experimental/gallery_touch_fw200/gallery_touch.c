@@ -137,10 +137,13 @@ static inline int pointer(uint32_t addr) {
 
 /* getWBExistenceStatus, getMovieModeStatus and getMrLoadFlag (MR 1/2/3) can
  * remain set during playback. Snapshot all three on the widget thread so a
- * dial or mode change invalidates the contact. At most one MR bit is valid. */
+ * dial or mode change invalidates the contact. At most one MR bit is valid.
+ * Bit 15 (0x8000, non-zero exposure compensation dial in ViewStlrec) and
+ * bit 17 (0x20000, ACT_FocusDistance) also persist from shooting into playback. */
 #define GT_MOVIE_MODE_BIT 0x800u
 #define GT_MR_LOAD_BITS   0x07000000u
 #define GT_CONTEXT_BITS   (0x400u | GT_MOVIE_MODE_BIT | GT_MR_LOAD_BITS)
+#define GT_SHOOT_PERSIST  (0x20000u | 0x8000u)
 
 static inline void begin_status(void) {
     __smod_bss.status_at_press = word(gt_view + GT_PB_FLAGS) & GT_CONTEXT_BITS;
@@ -150,7 +153,7 @@ static inline uint32_t foreground_flags(uint32_t status) {
     uint32_t mr = status & GT_MR_LOAD_BITS;
     if (mr & (mr - 1u))
         return 0;
-    return status & ~(0x20000u | GT_CONTEXT_BITS);
+    return status & ~(GT_SHOOT_PERSIST | GT_CONTEXT_BITS);
 }
 
 static inline int playback_flags(uint32_t flags) {
