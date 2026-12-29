@@ -19,7 +19,7 @@ from unicorn import Uc, UC_ARCH_ARM, UC_HOOK_CODE, UC_MODE_THUMB
 from unicorn import arm_const as arm
 
 
-# A bare mod has no loader writing the SMNU byte here. Zero exercises
+# A bare mod has no loader writing the SMNU bytes here. Zero exercises
 # Classic. The pinch tests select each menu value explicitly.
 MOD = Path(__file__).with_name("GalleryTouch.mod")
 R = SimpleNamespace(**{
@@ -37,6 +37,10 @@ GUARDS = (
     (OFFSET, 16, GUARD_SHA),
     (DEPTH, 12, "2c58d489b0e280160285c3fc1fae932980cbb9f380c1135a43f69b9ad0db39e1"),
     (INPUT, 16, "02497baaf489f3754476d26e6aa6939b5ae9acfb162fedc7aadf572494f83b8a"),
+    (R.DOUBLE_CASE, 12, "4d4a55fa14adae9b03f0606124d1fb6bf7bf70b52eeb0bbc8e4d1e21f3c3733c"),
+    (R.ZOOM_INIT, 12, "73e8a7ea573ae6ad525398d46398f4735c13e6ad9c721ca37b6abd5d79509e8c"),
+    (R.PANEL_SAMPLE, 14, "ec52ac02767cff0154b18dc62afc713410341720095e1e79564ebb7d5cd698bf"),
+    (R.ZOOM_SCALE, 14, "f1c3f0e164d6b4f6714f03bf2bc857806457a2a7755df2019cf1c8a2a4b906d4"),
 )
 ENTER, UP, DOWN = 0x15010042, 0x15010052, 0x15010062
 RIGHT, LEFT = 0x15010072, 0x15010082
@@ -115,6 +119,7 @@ class Payload:
         uc.mem_map(WIDGET, 0x6000)
         addresses = {obj, view, base, base + size + self.bss_size - 1, self.entry, self.input, self.tick,
                      self.handlers, self.handlers + 47, self.alloc, self.ctor, self.push, obj + R.WIDGET_SYSTEM,
+                     view + R.DOUBLE_CASE, view + R.ZOOM_INIT, obj + R.PANEL_SAMPLE, obj + R.ZOOM_SCALE,
                      obj + R.VIEW_MANAGER, self.status, self.ui_return, *self.native}
         addresses.update(range(base, base + size + self.bss_size, 4096))
         for page in {address & ~4095 for address in addresses}:
@@ -122,45 +127,58 @@ class Payload:
         libraries = {b"libObj.so": obj, b"viewUnified2.so": view}
         code_at = 68 + hook_count * 40
         uc.mem_write(base, data[code_at:code_at + size])
-        case.assertEqual(hook_count, 3)
+        case.assertEqual(hook_count, 7)
         hook_at = 68
         self.put(obj + 24, 0x10F510, 52, 0x14487D8)
         self.put(view + 24, 0x1897F0, 52, 0xCF81B8)
         at = code_at + size
-        case.assertEqual(struct.unpack_from("<4sHH", data, at), (b"RLC1", 2, 5))
+        case.assertEqual(struct.unpack_from("<4sHH", data, at), (b"RLC1", 2, 8))
         modules = []
         for i in range(2):
             lo, hi, name = struct.unpack_from("<II24s", data, at + 8 + 32 * i)
             modules.append((lo, hi, libraries[name.rstrip(b"\0")]))
         at += 8 + 64
         resolved = []
-        for encoded in struct.unpack_from("<5I", data, at):
+        for encoded in struct.unpack_from("<8I", data, at):
             lo, hi, live = modules[encoded >> 24]
             dst = base + (encoded & 0xFFFFFF)
             value = self.get(dst)
             case.assertTrue(lo <= value < hi)
             self.put(dst, live + value - lo)
             resolved.append(self.get(dst))
-        case.assertCountEqual(resolved, [obj, view, obj + 0x13ADFD8, obj + 0x61CDC5, obj + 0x8BB3C5])
-        at += 24
-        case.assertEqual(struct.unpack_from("<4sBBHI", data, at), (b"SMNU", 1, 12, 0, 0))
+        case.assertCountEqual(resolved, [obj, view, obj + 0x13ADFD8, obj + 0x61CDC5, obj + 0x8BB3C5,
+                                         view + R.ZOOM_INIT + 13, obj + R.PANEL_SAMPLE + 15,
+                                         obj + R.ZOOM_SCALE + 15])
+        at += 36
+        case.assertEqual(struct.unpack_from("<4sBBHI", data, at), (b"SMNU", 5, 12, 0, 0))
         count, default, label = struct.unpack_from("<BB2x24s", data, at + 12)
         case.assertEqual((count, default, label.rstrip(b"\0")), (4, 2, b"Pinch speed"))
         values = struct.unpack_from("<" + "18s" * 6, data, at + 40)
         case.assertEqual([x.rstrip(b"\0") for x in values],
                          [b"Classic", b"Fine", b"Smooth", b"Fast", b"", b""])
-        at += 152
+        for i, name, options in [(1, b"Double tap", [b"On", b"Off"]),
+                                 (2, b"Pinch start", [b"Low", b"Native", b"Ratio"]),
+                                 (3, b"Left edge", [b"Normal", b"Wide"]),
+                                 (4, b"Index swipe", [b"Page", b"Rows"])]:
+            offset = at + 12 + 136 * i
+            count, default, label = struct.unpack_from("<BB2x24s", data, offset)
+            case.assertEqual((count, default, label.rstrip(b"\0")),
+                             (len(options), 2 if i == 2 else 0, name))
+            values = struct.unpack_from("<" + "18s" * 6, data, offset + 28)
+            case.assertEqual([x.rstrip(b"\0") for x in values], options + [b""] * (6 - len(options)))
+        at += 12 + 5 * 136 + 4
         case.assertEqual(at, len(data))
         for expected, size_bytes, digest in GUARDS:
             address, length, fixup, guard, template = struct.unpack_from("<IBB2x16s16s", data, hook_at)
             lo, hi, live = next(row for row in modules if row[0] <= address < row[1])
-            case.assertEqual((live, lo), (obj, 0x20000000))
+            case.assertEqual((live, lo), (view, R.REF_VIEW) if expected in (R.DOUBLE_CASE, R.ZOOM_INIT)
+                             else (obj, R.REF_OBJ))
             offset = address - lo
             hook_at += 40
             case.assertEqual((offset, length), (expected, size_bytes))
             case.assertEqual(hashlib.sha256(guard[:length]).hexdigest(), digest)
-            uc.mem_write(obj + offset, template[:length])
-            addr = obj + offset + fixup
+            uc.mem_write(live + offset, template[:length])
+            addr = live + offset + fixup
             self.put(addr, base + self.get(addr))
         if case.tail:
             uc.mem_write(self.resume, case.tail)
@@ -190,7 +208,9 @@ class Payload:
     def put(self, address, *words):
         self.uc.mem_write(address, struct.pack(f"<{len(words)}I", *words))
 
-    def index(self, side=3, selected=0, slots=None, module=0x29A93000):
+    def index(self, side=3, selected=0, slots=None, module=0x29A93000, *, row_swipe=False):
+        if row_swipe:
+            self.uc.mem_write(self.bss + 16, b"\x01")
         self.module = module
         self.uc.mem_map(module + 0xDB000, 8192)
         self.put(module + R.INDEX_VT + 0x78, module + R.VIEW3_METHOD)
@@ -209,6 +229,7 @@ class Payload:
         self.put(INDEX, module + R.INDEX_VT, 2)
         self.put(INDEX + 0x18, 0x5E, 1, module + R.INDEX_HANDLER, MANAGER, module + R.INDEX_SECONDARY)
         self.put(WIDGET + 0x4AC, 23)
+        self.put(WIDGET + 0x850, 64)
 
     def movie_dial(self):
         # A still picture viewed with the shooting dial set to Movie.
@@ -562,14 +583,14 @@ class GalleryTouch(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<4sII", data), (b"SMOD", 2, 0x24))
         self.assertEqual(data[12:44].rstrip(b"\0"), b"Gallery Touch")
         size, digest, bss, on, off, count = struct.unpack_from("<6I", data, 44)
-        self.assertEqual((bss, count, on & 1, off), (432, 3, 1, on))
+        self.assertEqual((bss, count, on & 1, off), (652, 7, 1, on))
         self.assertLess(on, size)
         self.assertLessEqual(size + bss, 5 * 4096)
         start = 68 + count * 40
         at = start + size
         self.assertEqual(checksum(data[start:at]), digest)
-        self.assertEqual(checksum(data[at:at + 92]), struct.unpack_from("<I", data, at + 92)[0])
-        self.assertEqual(checksum(data[-152:-4]), struct.unpack_from("<I", data, -4)[0])
+        self.assertEqual(checksum(data[at:at + 104]), struct.unpack_from("<I", data, at + 104)[0])
+        self.assertEqual(checksum(data[at + 108:-4]), struct.unpack_from("<I", data, -4)[0])
         self.assertEqual((R.PHOTO_ID, R.ZOOM_ID, R.BASE_FIRST_ID, R.BASE_EXTRA_ID),
                          (0xB8, 0xDB, 0x9B, 0xBE))
         m = Payload(self)
@@ -948,7 +969,7 @@ class GalleryTouch(unittest.TestCase):
         self.assertEqual(m.keys, [DOWN, UP, UP])
         for side in (3, 5):
             m = self.active()
-            m.index(side, selected=4)
+            m.index(side, selected=4, row_swipe=True)
             for dx, dy in [(0, 95), (-12, -95), (95, 26), (175, 88), (81, 200), (52, -98)]:
                 m.drag(dx, dy)
             m.drag(6, -201, duration=1204)
@@ -992,7 +1013,7 @@ class GalleryTouch(unittest.TestCase):
     def test_page_arrows_folder_and_side_to_tile(self):
         for side in (3, 5):
             m = self.active()
-            m.index(side)
+            m.index(side, row_swipe=True)
             m.drag(-201, 26)
             m.drag(98, 48)
             m.tap(51, 77)

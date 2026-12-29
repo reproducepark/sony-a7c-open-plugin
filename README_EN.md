@@ -51,7 +51,7 @@
 | --- | --- | --- | --- |
 | Tiny `72.4 KiB` boot shell; loads the 7th **`Mods`** tab automatically 10–20 s after boot | Zero `/usr` writes; swap `/mods/` and `/ZVC/` packs via card reader; battery pull switches cleanly | All 10 core stable mods + optional `OpenGate32` ship in pure ASCII English and Chinese | **Flip-out LCD auto-left**, continuous drag, **Top/Rear dual dials**, and **true pinch-to-zoom playback** |
 
-### 10 Core Stable Plugins (`v1.2.0` — `192.5 KiB` EN / `193.2 KiB` ZH)
+### 10 Core Stable Plugins (in this tree, `198.0 KiB` EN / `198.7 KiB` ZH)
 
 | Plugin File | Version · Menu Name | What It Does | Size |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@
 | **`FocusBracket.mod`** | `v2.5` · `Focus Bracket` | **In-Camera Focus Bracketing** (MIT): closed-loop `A->B` / `Here->Far` + open-loop `Step`, bottom Dock + Touch AF | `34.5 KiB` |
 | **`ScreenCal.mod`** | `v2.3.1` · `Screen Cal` | **Hardware LCD Calibration**: sRGB D65 presets + `[RGB]` 8-axis drag, dual dials, close flush (zero JPG/RAW impact) | `17.5 KiB` |
 | **`ShutterSound.mod`** | `v2.3` · `Shutter Sound` | **Custom Electronic Shutter Sounds**: 3 voices + pitch-preserving volume + `/SOUNDS/*.bin` + offline Sound Studio | `14.6 KiB` |
-| **`GalleryTouch.mod`** | **🆕 PR #20** · `Gallery Touch` | **Full Playback Touch & Pinch Zoom**: swipes, DISP, 9/25 index, 4 pinch speeds (starts **OFF** in `Mods`) | `13.9 KiB` |
+| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md)** | **PR #25** · `Gallery Touch` | Proportional pinch zoom, optional double tap and page or row swipes in the 9- and 25-image indexes. Starts **OFF**. | `19.4 KiB` |
 | **`HistLevel.mod`** | **🆕 `v1.0`** · `Hist + Level` | **Level + Live Histogram** (MIT): bottom-right 64-bar luminance histogram alongside `DISP = Level` | `4.3 KiB` |
 | **`RecTally.mod`** | **🆕 `v1.0`** · `Rec Frame` | **FX3-Style REC Red Border** (MIT): Movie/S&Q/Direct REC border, LCD/EVF adaptive, `AUTO_ON` | `2.4 KiB` |
 | **`RearLcd60fps.mod`** | `v2.2` · `Rear LCD 60fps` | **60 fps Rear LCD Live-View** (MIT): true `59.94` (NTSC) / `50.00` (PAL) standby refresh, zero `Backup.bin` writes | `944 B` |
@@ -77,8 +77,9 @@
 - Enable **`Level Sync`** in `Mods` to co-display Sony's live 64-bar luminance histogram in the bottom-right corner whenever still-shooting `DISP` is set to the electronic level (~12.5 Hz adaptive scaling).
 - Supports both LCD and EVF viewports with 100% Touch AF pass-through; auto-hides in Movie mode, other `DISP` layouts, Menu, Playback, or when any of the 5 interactive overlays is active.
 
-#### 3. `GalleryTouch.mod` (🆕 Promoted to Core from PR #20, by `@reproducepark`)
-- Adds single-photo swipe navigation, DISP swipe, 9/25 index tap/hold/scroll, double-tap zoom, **true two-finger pinch zoom** (4 `Pinch speed` levels: `Classic / Fine / Smooth (default) / Fast`), and movie playback controls.
+#### 3. `GalleryTouch.mod` (core since `v1.2.0`, by `@reproducepark`)
+- Swipe to browse photos or change DISP. Pinch to zoom in proportion to finger spacing, start at the lowest level or keep Sony’s initial magnification. You can still pan with one finger when double tap is off.
+- In the 9- or 25-image index, tap or hold a thumbnail. Swipe up for the next page or down for the previous one. Choose `Index swipe → Rows` to move by rows or drag the left sidebar to browse several pages.
 - **Starts OFF by default**: enable via **`MENU → Mods → Gallery Touch → Mod Status → ON`**. Full gesture table and notes: [`experimental/gallery_touch_fw200/README.md`](experimental/gallery_touch_fw200/README.md). *(Note: dragging a `ScreenCal` slider over a playback photo may move the photo; pressing any button refreshes the main list if `< Back` temporarily shows 3 rows.)*
 
 #### 4. `AspectCrop.mod` v1.3 (Redesigned & Optimized in `v1.2.0`, Clean-Room MIT)
@@ -138,6 +139,8 @@ Copy `a7c_extra_11.bin` to `SD:/ZVC/`, then open **Look Picker → Packs → Sca
 ## 🚀 Downloads & Quick Start
 
 ### Step 1: Pick the Right `v1.2.0` Bundle
+
+> The [published v1.2.0 ZIPs](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/tag/v1.2.0) include the original Gallery Touch build from [#20](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20). For proportional pinch zoom and page swipes from [#25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25), [update just GalleryTouch.mod](experimental/gallery_touch_fw200/README.md#installation-and-removal) if you already have SD boot.
 
 | Who It's For | Direct Download | What's Inside |
 | --- | --- | --- |

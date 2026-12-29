@@ -47,7 +47,7 @@
 | `FocusBracket.mod` | `v2.5` · `对焦包围` / `Focus Bracket` (`34.9 KiB`) | **机内闭环/开环对焦包围**（`A→B`/`当前→远`/`步进`、左下角大触控坞 + Touch AF 透传 + 左置） | 默认核心 |
 | **`RecTally.mod`** | **`v1.0`** · `录制红框` / `Rec Frame` (`2.4 KiB`) | **FX3 风格录制红框**（视频/S&Q/Direct REC 外沿红框、LCD/EVF 自适应、菜单/回放避让、`AUTO_ON`） | 默认核心（**`v1.2.0` 新增**） |
 | **`HistLevel.mod`** | **`v1.0`** · `直方图+水平仪` / `Hist + Level` (`4.3 KiB`) | **水平仪+实时直方图同显**（拍照 `DISP=水平仪` 下右下角悬浮 64 柱亮度直方图、Touch AF 透传） | 默认核心（**`v1.2.0` 新增**） |
-| **`GalleryTouch.mod`** | **PR #20** · `Gallery Touch` (`13.9 KiB`) | **回放全触控 + 真·双指捏合缩放**（`@reproducepark`、默认 **OFF** 按需开启、4 档捏合速度、9/25 索引） | 默认核心（**`v1.2.0` 转正**） |
+| **`GalleryTouch.mod`** | **PR #25** · `Gallery Touch` (`19.4 KiB`) | 双指按比例缩放，双击可单独关闭，9 张和 25 张影像索引可逐页或逐行浏览（默认 **OFF**） | 默认核心（`v1.2.0` 起预装） |
 | `OpenGate32.mod` | MIT · `OpenGate 3:2` | 4K 24p NTSC 4000 行 3:2 开放式取景 | `experimental/open_gate_fw200/README.md`（先读再下） |
 | `SoftSkinMenu.mod` | PR #5 · `Soft Skin Menu` | 解锁相机设置 1 `14/14` 柔肤菜单（移除前须先设回「关」） | `experimental/soft_skin_menu_fw200/README.md`（先读再下） |
 | `NativeT.mod` | PR #12 · `Remote T (USB)` | 同 USB 会话遥控相机并读取 SD 卡文件 | `experimental/remote_transfer_fw200/README.md`（先读再下） |
@@ -117,7 +117,9 @@
 - **双波轮调节（`LookPicker` v2.4.0、`ScreenCal` v2.3.1、`AspectCrop` v1.3）**：展开侧栏期间，**顶部拨轮**与**背部转轮**直接用来调节微调数值 / 强度或切换滤镜、预设与画幅，插件会吞掉这两个拨轮事件——**绝不会误改光圈/ISO**；关闭侧栏后立刻 100% 恢复相机原厂波轮功能。
 
 ### Q14：`GalleryTouch`、`RecTally`、`HistLevel` 上机后怎么用？
-- **`GalleryTouch.mod`（PR #20）**：默认 **关闭（OFF）**，请前往 `MENU → Mods → Gallery Touch → Mod Status → ON` 开启；支持单图滑动切图、DISP、9/25 索引、双击/真·双指捏合缩放（4 档 `Pinch speed`）。*(回放上叠开 `ScreenCal` 拖动滑条时可能轻微带动照片；从子菜单 `< Back` 返回时主列表若暂显 3 行，按任意键即可刷新恢复。)*
+- **`GalleryTouch.mod`** 默认关闭。在 `MENU → Mods → Gallery Touch → Mod Status → ON` 开启后，可滑动切图、切换 DISP 或双指缩放。*(回放上叠开 `ScreenCal` 拖动滑条时可能轻微带动照片；从子菜单 `< Back` 返回时主列表若暂显 3 行，按任意键即可刷新恢复。)*
+  - 已发布的 `v1.2.0` 压缩包包含 #20 初版。#25 更新版新增 `Pinch start`（按比例、最低倍率或相机设定的倍率）、`Double tap` 开关和左侧栏连续翻页。关闭双击后仍可单指拖动放大的照片。
+  - 在 9 张或 25 张影像索引中，新版默认上滑翻到下一页、下滑翻到上一页。将 `Index swipe` 设为 `Rows` 可恢复逐行移动。
 - **`RecTally.mod` v1.0（`录制红框`）**：默认 `AUTO_ON` 自动常驻，录像时（视频/S&Q/拍照直按红点）外沿自动亮红框，菜单/回放自动隐藏。
 - **`HistLevel.mod` v1.0（`直方图+水平仪`）**：在 `Mods` 开启 `水平仪联动` 后，拍照模式切至 `DISP = 水平仪` 即可在右下角同时看到实时亮度直方图。
 

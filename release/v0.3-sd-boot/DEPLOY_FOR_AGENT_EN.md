@@ -126,7 +126,7 @@ Wait for `[PASS] install complete.` before asking the user to unplug USB.
 1. Unplug USB → power `OFF` → **pull the battery for `>= 30s`**.
 2. Confirm the prepared SD card is inserted and Bluetooth stays ON, then reinsert the battery and power ON.
 3. **Wait 10–20 seconds**, press `MENU`, and check the 7th **`Mods`** tab (10 core plugins):
-   - **`Menu Touch Full`** v3.5.4 · **`Look Picker`** v2.4.0 · **`Aspect Crop`** v1.3 · **`Shutter Sound`** v2.3 · **`Screen Cal`** v2.3.1 · **`Rear LCD 60fps`** v2.2 · **`Focus Bracket`** v2.5 · **`Rec Frame`** v1.0 (`AUTO_ON`) · **`Hist + Level`** v1.0 · **`Gallery Touch`** (PR #20, starts **OFF** — enable in `Mods` when needed).
+   - **`Menu Touch Full`** v3.5.4 · **`Look Picker`** v2.4.0 · **`Aspect Crop`** v1.3 · **`Shutter Sound`** v2.3 · **`Screen Cal`** v2.3.1 · **`Rear LCD 60fps`** v2.2 · **`Focus Bracket`** v2.5 · **`Rec Frame`** v1.0 (`AUTO_ON`) · **`Hist + Level`** v1.0 · **`Gallery Touch`** (starts **OFF**).
 4. **Switching between plugin card and plain stock card**: Pull and reinsert the battery once for a 100% clean switch.
 
 ---

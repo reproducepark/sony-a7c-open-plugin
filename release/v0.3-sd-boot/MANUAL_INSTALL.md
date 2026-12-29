@@ -44,7 +44,7 @@
    - `requirements.txt`（仅需 3 个最小依赖：`pyusb`、`libusb-package`、`pycryptodomex`）
    - `a7c_sound_studio.html`（离线浏览器快门音效转换工坊）
    - `payloads/boot_shell/`（共 6 个机身引导文件）
-   - `sd_card_files/`（内含 `mods/` **10 个核心稳定 `.mod` 插件**：`MenuTouchFull`、`LookPicker`、`AspectCrop` v1.3、`ShutterSound`、`ScreenCal`、`RearLcd60fps`、`FocusBracket`、`RecTally` v1.0、`HistLevel` v1.0、`GalleryTouch` PR #20，以及 `ZVC/a7c_extra_11.bin` 扩展滤镜包）
+   - `sd_card_files/`（内含 `mods/` **10 个核心稳定 `.mod` 插件**：`MenuTouchFull`、`LookPicker`、`AspectCrop` v1.3、`ShutterSound`、`ScreenCal`、`RearLcd60fps`、`FocusBracket`、`RecTally` v1.0、`HistLevel` v1.0、`GalleryTouch`（`v1.2.0` 为 #20 初版，当前代码库为 #25 更新版），以及 `ZVC/a7c_extra_11.bin` 扩展滤镜包）
 
 ---
 
@@ -57,7 +57,8 @@
 1. 进入解压目录 `C:\a7c-sd-boot\`，双击运行 **`install_windows.bat`**。
 2. 首次运行时，脚本会自动在当前目录创建 `.venv` 虚拟环境，并联网安装 `requirements.txt` 里的 3 个最小 USB 依赖（如果主源较慢会自动切换清华镜像重试）。
 3. 安装完成后会出现交互数字菜单，输入 **`1`** 并按回车（离线 SHA-256 与依赖自检）：
-   - 看到 **`[a7c-sd-boot] Local manifest PASS: 6 boot files (74148 B) + 11 SD files (221528 B)`**（英文包为 `220832 B`）与 **`[PASS] Offline payload SHA-256 + Python USB transport check succeeded`** 即表示本地文件与依赖 100% 完整，按任意键返回菜单。
+   - 看到 **`[a7c-sd-boot] Local manifest PASS: 6 boot files (74148 B) + 11 SD files (227208 B)`**（英文包为 `226512 B`）与 **`[PASS] Offline payload SHA-256 + Python USB transport check succeeded`** 即表示本地文件与依赖 100% 完整，按任意键返回菜单。
+   - 以上容量适用于包含新版 `GalleryTouch.mod`（#25，19,876 字节）的安装包。已发布的 `v1.2.0` 压缩包使用初版插件，SD 文件总量为中文版 `221,528 B`、英文版 `220,832 B`。请以所用安装包的校验结果为准。
 
 ---
 
@@ -123,7 +124,7 @@
 2. **打开电池仓门，拔出电池静置 30 秒以上**（非常重要！用于清除暖启动休眠缓存）。
 3. 确认刚写好的 SD 卡已插好、电池装回并开机。
 4. 开机后**静等约 10～20 秒**（此时直接拍照完全不受影响），然后按下相机 **`MENU`**：
-   - 顶部标签栏最右侧出现第 7 页 **`Mods`**，里面可见 10 个默认核心模块：`Menu Touch Full`、`Look Picker`、`Aspect Crop`（v1.3）、`快门音效`/`Shutter Sound`、`屏幕校色`/`Screen Cal`、`背屏 60fps`/`Rear LCD 60fps`、`对焦包围`/`Focus Bracket`、**`录制红框`/`Rec Frame`（v1.0，`AUTO_ON`）**、**`直方图+水平仪`/`Hist + Level`（v1.0）** 与 **`Gallery Touch`（PR #20，默认 OFF 按需开启）**；
+   - 顶部标签栏最右侧出现第 7 页 **`Mods`**，里面可见 10 个默认核心模块：`Menu Touch Full`、`Look Picker`、`Aspect Crop`（v1.3）、`快门音效`/`Shutter Sound`、`屏幕校色`/`Screen Cal`、`背屏 60fps`/`Rear LCD 60fps`、`对焦包围`/`Focus Bracket`、**`录制红框`/`Rec Frame`（v1.0，`AUTO_ON`）**、**`直方图+水平仪`/`Hist + Level`（v1.0）** 与 **`Gallery Touch`**（默认 **OFF**，可按需开启）；
    - 进入 **`对焦包围`**（`FocusBracket.mod` v2.5）：支持 `A→B 设点` / `当前→远` 闭环及开环 `步进`，左下角大触控坞方便单手点按，左上方主取景区 100% 透传原生 Touch AF；展开翻转屏后自动镜像到左侧方便左手拇指操作；
    - 全部 5 个悬浮插件（`LookPicker`、`AspectCrop`、`ShutterSound`、`ScreenCal`、`FocusBracket`）均支持**翻转屏朝后展开自动左置**（贴背/自拍/EVF 保持右侧）；`LookPicker` 与 `ScreenCal` 打开期间**顶部拨轮与背部转轮**直接切滤镜/调微调且不误改光圈，退出立即恢复原厂！
    - 点击 **`背屏 60fps`** 开启/关闭退回取景画面即刻切换 59.94/50 fps 与 30 fps（仅略增待机功耗，不影响成片或 EVF）；

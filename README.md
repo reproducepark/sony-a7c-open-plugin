@@ -51,7 +51,7 @@
 | --- | --- | --- | --- |
 | 机身引导壳仅 `72.4 KiB`，一次安装后插卡开机 10–20 秒自动加载第 7 页 **`Mods`** | 零 `/usr` 写操作，热切换 `/mods/` 插件与 `/ZVC/` 滤镜；拔电池冷启干净切换 | 全部 10 个核心稳定插件与可选 `OpenGate32` 同步提供中/英文体验 | **翻转屏自动左置**、连续跟手拖拽、防误触 `drag-cancel`、**顶/背双波轮**与**回放真双指缩放** |
 
-### 10 个默认核心稳定插件（`v1.2.0`，共 `193.2 KiB` ZH / `192.5 KiB` EN）
+### 10 个默认核心稳定插件（当前代码库，合计 `198.7 KiB` ZH / `198.0 KiB` EN）
 
 | 插件文件 | 版本 · 菜单名 | 一句话核心功能 | 体积 |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@
 | **`FocusBracket.mod`** | `v2.5` · `对焦包围` | **机内对焦包围**（MIT）：`A→B` / `当前→远` 闭环 + 开环 `步进`、左下角大触控坞 + Touch AF 透传 | `34.9 KiB` |
 | **`ScreenCal.mod`** | `v2.3.1` · `屏幕校色` | **硬件背屏校色**：sRGB D65 预设 + `[RGB]` 8 轴拖拽、双波轮、关闭补刷（不影响直出 JPG/RAW） | `17.5 KiB` |
 | **`ShutterSound.mod`** | `v2.3` · `快门音效` | **自定义电子快门音**：3 档内置音色 + 不变调音量 + `/SOUNDS/*.bin` 热换 + 离线音效工坊 | `14.6 KiB` |
-| **`GalleryTouch.mod`** | **🆕 PR #20** · `Gallery Touch` | **回放全触控 + 真双指缩放**：单图切图/DISP、9/25 索引、4 档捏合速度（默认 **OFF** 按需开启） | `13.9 KiB` |
+| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md)** | **PR #25** · `Gallery Touch` | 双指按比例缩放，双击可单独关闭，9 张和 25 张影像索引均可逐页或逐行浏览。默认**关闭**。 | `19.4 KiB` |
 | **`HistLevel.mod`** | **🆕 `v1.0`** · `直方图+水平仪` | **水平仪与直方图同显**（MIT）：拍照 `DISP=水平仪` 下右下角悬浮实时 64 柱亮度直方图 | `4.3 KiB` |
 | **`RecTally.mod`** | **🆕 `v1.0`** · `录制红框` | **FX3 风格录制红框**（MIT）：视频/S&Q/Direct REC 外沿红框强调，LCD/EVF 自适应，`AUTO_ON` | `2.4 KiB` |
 | **`RearLcd60fps.mod`** | `v2.2` · `背屏 60fps` | **待机背屏真 60fps**（MIT）：解锁 `59.94` (NTSC) / `50.00` (PAL) 流畅取景，即时生效、零 `Backup.bin` 写入 | `944 B` |
@@ -77,8 +77,9 @@
 - 在 `Mods` 中切至 **`水平仪联动`** 后，拍照 `DISP = 水平仪` 时保留居中原生电子水平仪，并在右下角同步悬浮渲染原生 64 柱实时亮度直方图（~12.5 Hz，自适应防高光尖峰压扁）。
 - 完整支持 LCD / EVF 双视口与原生 Touch AF 透传；切入视频模式、其他 `DISP` 模式、菜单、回放或 5 大悬浮插件激活时自动隐藏。
 
-#### 3. `GalleryTouch.mod`（🆕 `v1.2.0` 转正自 PR #20，by `@reproducepark`）
-- 补齐回放全触控体验：单图左右滑动切图、上滑 DISP、下滑进索引、双击/双指放大与**真·双指捏合缩放**（`Pinch speed` 4 档：`Classic / Fine / Smooth(默认) / Fast`）、9/25 索引点选/长按/惯性滚动与视频播放控制。
+#### 3. `GalleryTouch.mod`（`v1.2.0` 起纳入核心插件，由 `@reproducepark` 贡献）
+- 单张回放时，滑动可切换照片或显示信息（DISP）。双指缩放可按指间距离的变化比例调整倍率，也可从最低倍率或相机设定的倍率开始。关闭双击后仍可单指拖动放大的照片。
+- 在 9 张或 25 张影像索引中，可点按或长按缩略图。上滑翻到下一页，下滑翻到上一页。选择 `Index swipe → Rows` 可逐行移动，也可拖动左侧栏连续翻页。
 - **默认关闭（OFF）**：请到 **`MENU → Mods → Gallery Touch → Mod Status → ON`** 开启。详细手势表与评级/旋转/保护提示见 [`experimental/gallery_touch_fw200/README.md`](experimental/gallery_touch_fw200/README.md)。*(注：在回放上叠开 `ScreenCal` 拖动滑条时可能轻微带动照片；从子菜单 `< Back` 返回时列表若暂显 3 行，按任意键即可恢复。)*
 
 #### 4. `AspectCrop.mod` v1.3（`v1.2.0` 全面重构与提速，Clean-Room MIT）
@@ -139,6 +140,8 @@
 ## 🚀 下载与快速开始
 
 ### 第一步：按你的情况直接下载（`v1.2.0`）
+
+> [已发布的 v1.2.0 压缩包](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/tag/v1.2.0)包含 Gallery Touch 初版（[#20](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20)）。已安装 SD 自启底座的用户只需[单独更新 GalleryTouch.mod](experimental/gallery_touch_fw200/README.md#installation-and-removal)，即可使用 [#25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25) 新增的按比例缩放和滑动翻页功能。
 
 | 适用人群 | 推荐下载（直链） | 说明 |
 | --- | --- | --- |

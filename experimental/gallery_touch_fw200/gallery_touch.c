@@ -51,6 +51,7 @@ enum {
     OPENING = 0x103, KEY_MAGNIFY = 0x150103b2,
     SETTLE_MS = 25, PINCH_STEP = 55, PINCH_MS = 90, PINCH_LIMIT = 12,
     DRAG_MS = 8500, ROW_STEP = 55, ROW_MS = 95,
+    PAGE_STEP = 72, PAGE_MS = 125, PAGE_LIMIT = 4,
     PHOTO_STEP = 90, PHOTO_MS = 110, RAIL_STEP = 55, TRACK_DRIFT = 30
 };
 
@@ -69,10 +70,36 @@ struct drag {
     uint32_t coast_view, remaining, coast_ms, last_slot, retry, retry_ms;
 };
 
+/* The optional edge observer has a different producer from the
+ * calibrated input queue. Each ring has just one writer and reader. */
+enum { EDGE_SAMPLES = 8 };
+struct edge_track {
+    uint32_t produced, consumed, cancelled;
+    struct sample samples[EDGE_SAMPLES];
+    struct grid grid;
+    uint32_t view, start, last, origin, previous, stamp, points, steps, stepped;
+    uint32_t key, mark, tap, blocked, quiet_since;
+};
+
+enum {
+    START_LOW = 0, START_NATIVE = 1, START_RATIO = 2,
+    SWIPE_PAGE = 0, SWIPE_ROWS = 1,
+    OPEN_MAX_MS = 900, OPEN_QUIET_MS = 36, FIRST_ADJUST_MS = 132, RATIO_LIMIT = 128
+};
+
+struct scale_control {
+    uint32_t sent_ms, request, reading;
+    uint32_t view, first, gap, base;
+};
+
 struct gesture {
     uint32_t enabled, view, start_ms;
-    uint8_t pinch_speed;
-    int32_t x, y, peak_x, peak_y, last_x, last_y;
+    uint8_t pinch_speed, double_off, pinch_start, wide_edge;
+    uint8_t index_swipe, swipe_at_press;
+    /* A validated start point fits in two halfwords. Keep the existing
+     * settings at offsets 12..15 and leave space for the fifth byte. */
+    uint16_t x, y;
+    int32_t peak_x, peak_y, last_x, last_y;
     union {
         struct grid grid;
         struct folder folder;
@@ -83,9 +110,17 @@ struct gesture {
     struct contacts pair;
     struct drag drag;
     uint32_t status_at_press;
+    /* A one-use request can outlive the fingers that opened the photo. */
+    uint32_t opening_parent, opening_ms, low_zoom;
+    struct edge_track edge;
+    struct scale_control scale;
 };
 _Static_assert(__builtin_offsetof(struct gesture, pinch_speed) == 12 &&
-               sizeof(struct gesture) == 432, "SMNU configuration offset and BSS size");
+               __builtin_offsetof(struct gesture, double_off) == 13 &&
+               __builtin_offsetof(struct gesture, pinch_start) == 14 &&
+               __builtin_offsetof(struct gesture, wide_edge) == 15 &&
+               __builtin_offsetof(struct gesture, index_swipe) == 16 &&
+               sizeof(struct gesture) == 652, "SMNU configuration offset and BSS size");
 extern volatile struct gesture __smod_bss __attribute__((visibility("hidden")));
 
 static inline uint32_t word(uint32_t addr) {
@@ -120,7 +155,7 @@ static inline int playback_flags(uint32_t flags) {
 
 /* Check the foreground flags and both layers of the playback view stack.
  * The single view stays live under MENU and is suspended under the index and zoom. */
-static uint32_t playback(void) {
+static uint32_t checked_playback(uint32_t opening, uint32_t parent) {
     uint32_t status = word(gt_view + GT_PB_FLAGS);
     if ((status & GT_CONTEXT_BITS) != __smod_bss.status_at_press)
         return 0;
@@ -182,6 +217,13 @@ static uint32_t playback(void) {
         movie != (type == MOVIE) || (volume && !movie)) {
         return 0;
     }
+    /* At startup the zoom view does not have its active trigger yet.
+     * Keep all foreground, parent and modal checks above. Only the
+     * one-use initialization path may ask about this specific view. */
+    if (opening)
+        return flags == 0x10010u && !movie && photo == parent &&
+               (!child || (child == opening && type == ZOOM)) &&
+               word(opening + 0x24) == manager ? opening : 0;
     if (!child) {
         uint32_t state = word(photo + 4), trigger = word(photo + 0x20);
         return flags == 0x10010u &&
@@ -268,6 +310,10 @@ static uint32_t playback(void) {
            word(child + 0x20) == module + (index ? GT_INDEX_HANDLER : GT_FOLDER_HANDLER) &&
            word(child + 0x28) == module + (index ? GT_INDEX_SECONDARY : GT_FOLDER_SECONDARY) &&
            word(word(child) + 0x78) == module + GT_VIEW3_METHOD ? child : 0;
+}
+
+static uint32_t playback(void) {
+    return checked_playback(0, 0);
 }
 
 static uint32_t context(uint32_t view) {
@@ -363,6 +409,10 @@ static int cell(int side, int x, int y) {
     return col < 0 || row < 0 ? -1 : row * side + col;
 }
 
+static int page_strip(int x, int y) {
+    return x >= 6 && x < 62 && y >= 49 && y < 419;
+}
+
 static uint32_t sidebar_key(int x, int y) {
     if (x < 6 || x >= 59)
         return 0;
@@ -385,13 +435,51 @@ static int confirmed(uint32_t view, const struct grid *grid, uint32_t target) {
            updated.first == grid->first && updated.selected == target;
 }
 
-static void sidebar(uint32_t view, const struct grid *grid, uint32_t key) {
+static int sidebar(uint32_t view, const struct grid *grid, uint32_t key) {
     if (grid->selected != UINT32_MAX) {
         select_widget(view, SIDEBAR, 0);
         if (!confirmed(view, grid, UINT32_MAX))
-            return;
+            return 0;
     }
-    post_key(key);
+    return post_key(key);
+}
+
+/* Drag the handle in the direction of the corresponding arrow. A page
+ * can be shorter than one screen at the ends of a folder. Do not repeat
+ * until Sony has moved the first visible row and kept sidebar focus. */
+static int step_page(uint32_t view, volatile struct grid *before, uint32_t prior, uint32_t key) {
+    struct grid current;
+    int state = grid_state(view, &current);
+    if (state == 2)
+        return 0;
+    if (!state || current.widget != before->widget || current.side != before->side)
+        return -1;
+    /* PAS_Index::getTotalLineNum reads the line count through
+     * GEN_Index (+0x318, +0x3b4, +0x184). This includes separator
+     * rows. Native arrow taps can wrap, a drag stops at either end. */
+    uint32_t lines = word(current.widget + 0x850);
+    if (lines > INT32_MAX || current.first >= lines)
+        return -1;
+    if (!prior) {
+        if (current.selected != before->selected || current.first != before->first)
+            return -1;
+    } else {
+        if (current.selected != UINT32_MAX)
+            return -1;
+        uint32_t delta = prior == KEY_DOWN ? current.first - before->first :
+                                              before->first - current.first;
+        if (!delta)
+            return 0;
+        if (delta > current.side)
+            return -1;
+    }
+    if (lines <= current.side ||
+        (key == KEY_UP ? current.first == 0 : lines - current.first <= current.side))
+        return 0;
+    if (playback() != view || !sidebar(view, &current, key))
+        return -1;
+    *before = current;
+    return 1;
 }
 
 static int grid_tap(uint32_t view, const struct grid *grid, uint32_t slot, int open) {
@@ -690,10 +778,18 @@ static int strip(int y) {
     return y >= 324 && y <= 390;
 }
 
+static void cancel_scale(void) {
+    __atomic_store_n(&__smod_bss.scale.request, 0, __ATOMIC_RELEASE);
+}
+
 static void reset_contact(void) {
     volatile struct gesture *g = &__smod_bss;
     g->view = g->click_view = 0;
     g->drag.retry = g->drag.rail_view = g->drag.coast_view = 0;
+    g->opening_parent = g->low_zoom = 0;
+    g->scale.view = g->scale.base = 0;
+    cancel_scale();
+    g->edge.view = g->edge.blocked = 0;
     g->pair.pending = g->pair.slots = g->pair.blocked = g->pair.view = g->pair.dirty = 0;
 }
 
@@ -755,7 +851,8 @@ static int step_row(uint32_t view, uint32_t key, int coast) {
 static void retry_row(uint32_t now) {
     volatile struct gesture *g = &__smod_bss;
     volatile struct drag *d = &g->drag;
-    if (!g->view || g->context != INDEX || g->pair.slots != FIRST ||
+    if (!g->view || g->context != INDEX || g->index_swipe != SWIPE_ROWS ||
+        g->pair.slots != FIRST ||
         !g->pair.masked || g->pair.blocked || now - d->moved > MAX_AGE ||
         now - g->start_ms > DRAG_MS) {
         d->retry = 0;
@@ -789,7 +886,7 @@ static void coast(uint32_t now) {
     uint32_t interval = d->remaining == 2 ? 115 : 175;
     if (now - d->coast_ms < interval)
         return;
-    if (now - d->coast_ms > 500 || g->pair.slots || g->view ||
+    if (g->index_swipe != SWIPE_ROWS || now - d->coast_ms > 500 || g->pair.slots || g->view ||
         !touch_enabled() || playback() != view || context(view) != INDEX) {
         d->coast_view = 0;
         return;
@@ -804,7 +901,8 @@ static void coast(uint32_t now) {
 static void finish_drag(uint32_t view, int dy, uint32_t now) {
     volatile struct gesture *g = &__smod_bss;
     volatile struct drag *d = &g->drag;
-    if (g->context == INDEX && d->moves >= 3 && now - g->start_ms <= 360 &&
+    if (g->context == INDEX && g->index_swipe == SWIPE_ROWS && !page_strip(g->x, g->y) &&
+        d->moves >= 3 && now - g->start_ms <= 360 &&
         now - d->moved <= 85 && magnitude(dy) >= 150 &&
         magnitude(g->peak_x) < TRACK_DRIFT && !reversed(g->peak_y, dy) &&
         (dy < 0 ? KEY_DOWN : KEY_UP) == d->key) {
@@ -850,7 +948,7 @@ static int track_move(uint32_t view, int dx, int dy, uint32_t now) {
     int drift = magnitude(horizontal ? g->peak_y : g->peak_x);
     d->retry = 0;
     if (drift >= TRACK_DRIFT)
-        return !d->steps;
+        return !d->steps && !(g->context == INDEX && page_strip(g->x, g->y));
     if (horizontal) {
         if (magnitude(delta) < PHOTO_STEP || now - d->stepped < PHOTO_MS ||
             d->steps >= 4 || d->key)
@@ -863,6 +961,17 @@ static int track_move(uint32_t view, int dx, int dy, uint32_t now) {
         d->key = delta < 0 ? KEY_RIGHT : KEY_LEFT;
         if (!post_key(d->key))
             return 0;
+    } else if (g->context == INDEX && page_strip(g->x, g->y)) {
+        if (!page_strip(g->last_x, g->last_y))
+            return 0;
+        if (magnitude(delta) < PAGE_STEP || d->steps >= PAGE_LIMIT ||
+            (d->steps && now - d->stepped < PAGE_MS))
+            return 1;
+        uint32_t key = delta < 0 ? KEY_UP : KEY_DOWN;
+        int step = step_page(view, &g->grid, d->key, key);
+        if (step <= 0)
+            return step == 0;
+        d->key = key;
     } else if (g->context == INDEX) {
         /* A short swipe from the middle keeps its release-only behavior.
          * Sustained motion from any row enters the same live scroll path. */
@@ -925,9 +1034,11 @@ static void observe(uint32_t kind, int x, int y, uint32_t now, int masked) {
                 struct grid grid;
                 if (!read_grid(view, &grid) ||
                     (cell(grid.side, x, y) < 0 && !sidebar_key(x, y) &&
+                     !(type == INDEX && page_strip(x, y)) &&
                      !(type == PROTECT_GRID && x >= 425 && y >= 422)))
                     return;
                 g->grid = grid;
+                g->swipe_at_press = g->index_swipe;
             } else if (type == FOLDER || type == EMPTY) {
                 struct folder f;
                 if (!read_folder(view, &f))
@@ -953,10 +1064,17 @@ static void observe(uint32_t kind, int x, int y, uint32_t now, int masked) {
     }
 
     int dx = x - g->x, dy = y - g->y;
-    int track = (type == PHOTO && strip(g->y)) || type == INDEX ||
+    int tiles = type == INDEX && !page_strip(g->x, g->y);
+    if (tiles && g->swipe_at_press != g->index_swipe)
+        return;
+    /* Only Rows streams motion over thumbnails. Page waits for the lift
+     * so a long flick, a reversal or a second finger cannot queue rows. */
+    int paging = tiles && g->swipe_at_press == SWIPE_PAGE;
+    int track = (type == PHOTO && strip(g->y)) ||
+                (type == INDEX && (!tiles || g->swipe_at_press == SWIPE_ROWS)) ||
                 (type == ZOOM && rail(g->x, g->y));
     if (view != previous || type != g->context || !!g->grid.widget != (masked || type == EMPTY) ||
-        now - g->start_ms > (track ? DRAG_MS : MAX_MS) ||
+        now - g->start_ms > (track || paging ? DRAG_MS : MAX_MS) ||
         magnitude(x - g->last_x) > MAX_STEP || magnitude(y - g->last_y) > MAX_STEP ||
         (!d->steps && (reversed(g->peak_x, dx) || reversed(g->peak_y, dy))))
         return;
@@ -974,10 +1092,10 @@ static void observe(uint32_t kind, int x, int y, uint32_t now, int masked) {
     if (magnitude(dy) > magnitude(g->peak_y))
         g->peak_y = dy;
     if (kind == MOVE) {
-        if (track && moved) {
+        if ((track || paging) && moved) {
             ++d->moves;
             d->moved = now;
-            if (!track_move(view, dx, dy, now))
+            if (track && !track_move(view, dx, dy, now))
                 return;
         }
         g->view = view;
@@ -988,15 +1106,16 @@ static void observe(uint32_t kind, int x, int y, uint32_t now, int masked) {
         finish_drag(view, dy, now);
         return;
     }
-    if (now - g->start_ms > MAX_MS)
+    int vertical = magnitude(dy) >= (paging ? PAGE_STEP : INDEX_TRAVEL) &&
+                   magnitude(g->peak_x) <= MAX_DRIFT && magnitude(dy) >= 2 * magnitude(dx);
+    if (now - g->start_ms > MAX_MS &&
+        !(paging && vertical && d->moves && now - d->moved <= MAX_AGE))
         return;
 
     /* At most one key on release. A long press never repeats. */
     int still = magnitude(g->peak_x) <= TAP_SLOP && magnitude(g->peak_y) <= TAP_SLOP;
     int tap = still && now - g->start_ms <= TAP_MS;
     int hold = still && now - g->start_ms >= HOLD_MS;
-    int vertical = magnitude(dy) >= INDEX_TRAVEL && magnitude(g->peak_x) <= MAX_DRIFT &&
-                   magnitude(dy) >= 2 * magnitude(dx);
     int horizontal = magnitude(dx) >= (masked ? INDEX_TRAVEL : MIN_TRAVEL) &&
                      magnitude(g->peak_y) <= MAX_DRIFT && magnitude(dx) >= 2 * magnitude(dy);
     if (type == RATING || type == RATING_EDIT || type == ROTATE || type == PROTECT) {
@@ -1052,12 +1171,22 @@ static void observe(uint32_t kind, int x, int y, uint32_t now, int masked) {
             if (tap && key && key == edit_key(PROTECT, g->x, g->y, 0) &&
                 (key == KEY_MENU || grid.selected != UINT32_MAX))
                 post_key(key);
+        } else if (type == INDEX && page_strip(g->x, g->y)) {
+            if (tap && key && key == sidebar_key(x, y))
+                sidebar(view, &grid, key);
         } else if (key) {
             if (tap && key == sidebar_key(x, y) && (type != PROTECT_GRID || key != KEY_ENTER))
                 sidebar(view, &grid, key);
         } else if (horizontal) {
             sidebar(view, &grid, dx < 0 ? KEY_DOWN : KEY_UP);
-        } else if (vertical) {
+        } else if (vertical && paging) {
+            /* The content moves under the finger. Swipe up for the lower
+             * arrow, down for the upper one. Let Sony choose the next page,
+             * including date separators, partial pages and native wrapping. */
+            uint32_t lines = word(grid.widget + 0x850);
+            if (lines > grid.side && lines <= INT32_MAX && grid.first < lines)
+                sidebar(view, &grid, dy < 0 ? KEY_DOWN : KEY_UP);
+        } else if (vertical && (type == PROTECT_GRID || g->swipe_at_press == SWIPE_ROWS)) {
             if (grid.selected == UINT32_MAX &&
                 !grid_tap(view, &grid, cell(grid.side, g->x, g->y), 0))
                 return;
@@ -1107,6 +1236,37 @@ static uint32_t pixel(uint32_t value) {
     return ((exponent + 127) << 23) | ((value << (23 - exponent)) & 0x7fffffu);
 }
 
+/* Preserve the native recognizer, including its delayed single-click and
+ * all button-up handling. Only a confirmed photo or zoom double tap may
+ * be ignored. The two-finger opener calls PAS_TouchPosition directly. */
+uint32_t gt_double(uint32_t widget, uint32_t action, const uint32_t *point) {
+    volatile struct gesture *g = &__smod_bss;
+    if (__atomic_load_n(&g->enabled, __ATOMIC_ACQUIRE) &&
+        (action == 0x38 || action == 0x33) && word(widget) == gt_view + GT_TOUCH_POS_VT) {
+        g->opening_parent = g->low_zoom = 0;
+        cancel_scale();
+        if (g->double_off == 1) {
+            uint32_t view = playback();
+            if (view && context(view) == (action == 0x38 ? PHOTO : ZOOM) && touch_enabled())
+                return 0;
+        }
+    }
+    uint32_t (*activate)(uint32_t, uint32_t, const uint32_t *, int) =
+        (void *)(gt_view + GT_TOUCH_POSITION);
+    return activate(widget, action, point, 1);
+}
+
+static int initial_match(uint32_t zoom, uint32_t parent) {
+    volatile struct gesture *g = &__smod_bss;
+    return (g->pinch_start == START_LOW || g->pinch_start == START_RATIO) &&
+           milliseconds() - g->opening_ms <= OPEN_MAX_MS &&
+           word(zoom) == gt_view + GT_ZOOM_VT && word(zoom + 0x18) == ZOOM &&
+           word(zoom + 0x28) == gt_view + GT_ZOOM_SECONDARY && word(zoom + 0x15c) == 0x68 &&
+           checked_playback(zoom, parent) == zoom && touch_enabled();
+}
+
+#include "scale.h"
+
 static int magnify(uint32_t system, uint32_t center) {
     uint32_t button = word(system + 0x4b8);
     if (word(system + 0x4b0) == 1 && button == word(system + 0x4b4) &&
@@ -1118,6 +1278,11 @@ static int magnify(uint32_t system, uint32_t center) {
                 (void *)(gt_view + GT_TOUCH_POSITION);
             /* The last argument asks Sony to remember the touch position
              * exactly as it does for a native playback double tap. */
+            volatile struct gesture *g = &__smod_bss;
+            if (g->pinch_start == START_LOW || g->pinch_start == START_RATIO) {
+                g->opening_ms = g->pair.stepped;
+                g->opening_parent = g->pair.view;
+            }
             activate(widget, 0x38, point, 1);
             return 1;
         }
@@ -1177,6 +1342,14 @@ static void begin_pair(void) {
     /* Clear the cross-half carry from an odd X sum. */
     p->center = ((p->pos[0] + p->pos[1]) >> 1) & 0x7fff7fffu;
     p->widest = p->span = span;
+    g->scale.base = 0;
+    if (g->pinch_start == START_RATIO) {
+        g->scale.gap = span;
+        if (p->type == PHOTO)
+            g->scale.base = 100;
+        else if (p->type == ZOOM && g->scale.view == v)
+            g->scale.base = __atomic_load_n(&g->scale.reading, __ATOMIC_ACQUIRE) & 65535;
+    }
     uint32_t speed = g->pinch_speed;
     p->mode = p->type != INDEX && speed <= FAST ? speed : 0;
     pinch_start(p, span);
@@ -1188,13 +1361,13 @@ static void begin_pair(void) {
 /* An unpaired move may be half of a simultaneous report. Accumulate both
  * lanes with the same stamp or allow a short settling time when only one
  * finger moves. Never measure pending motion after a lift. */
-static void resolve_pair(uint32_t now) {
+static void resolve_pair(uint32_t now, int lifting) {
     volatile struct gesture *g = &__smod_bss;
     volatile struct contacts *p = &g->pair;
     uint32_t limit = PINCH_LIMIT;
     uint32_t prior = 0;
-    if (p->mode && p->type == ZOOM) {
-        limit = CONTROL_LIMIT;
+    if ((p->mode || g->scale.base) && p->type == ZOOM) {
+        limit = g->scale.base ? RATIO_LIMIT : CONTROL_LIMIT;
         if (p->dirty && p->dirty != BOTH && now - p->last_ms < SETTLE_MS) {
             if (!p->previous)
                 return;
@@ -1205,7 +1378,7 @@ static void resolve_pair(uint32_t now) {
         p->previous = 0;
         p->follow = 0;
     } else {
-        if (p->dirty != BOTH && now - p->last_ms < SETTLE_MS)
+        if (p->dirty && p->dirty != BOTH && now - p->last_ms < SETTLE_MS)
             return;
         if (now - p->stepped < PINCH_MS)
             return;
@@ -1225,9 +1398,24 @@ static void resolve_pair(uint32_t now) {
     if (p->type == OPENING && type == ZOOM) {
         p->view = v;
         p->type = ZOOM;
-        p->span = span;
-        pinch_start(p, span);
-        p->stepped = now;
+        if (g->scale.base && g->low_zoom == v) {
+            if (span > p->widest)
+                p->widest = span;
+            p->follow = 1;
+            return;
+        }
+        g->scale.base = 0;
+        /* Keep fresh movement since the opening spread. Do not repay
+         * motion across a pause, a reversal or a native high start. */
+        if (g->low_zoom == v && p->mode && span > p->span && now - p->last_ms <= FOLLOW_MS) {
+            pinch_start(p, p->span);
+            p->stepped = now;
+            pinch_move(p, span, now);
+        } else {
+            p->span = span;
+            pinch_start(p, span);
+            p->stepped = now;
+        }
         return;
     }
     if (p->view != v || (p->type == OPENING ? type != PHOTO : type != p->type) ||
@@ -1236,8 +1424,8 @@ static void resolve_pair(uint32_t now) {
         return;
     }
     int change = (int)span - (int)p->span;
-    p->decided = now;
     if (type == INDEX) {
+        p->decided = now;
         p->pending = change >= 70 ? v : 0;
         return;
     }
@@ -1245,12 +1433,33 @@ static void resolve_pair(uint32_t now) {
         if (p->type == OPENING)
             return;
         p->pending = change <= -85 ? v : 0;
-        if (change >= PINCH_STEP) {
-            p->type = OPENING;
-            p->stepped = now;
-            if (!magnify(system, p->center))
-                p->view = 0;
+        if (!p->follow)
+            p->decided = now;
+        if (g->scale.base) {
+            if (change < 16 || change * 10 < (int)p->span) {
+                p->follow = 0;
+                p->decided = now;
+                return;
+            }
+            /* Sony can ignore wheel events while the first frame opens.
+             * Collect a quick spread into that first frame. A quiet pair
+             * or a lift commits it without waiting for more movement. */
+            if (!lifting && now - p->decided < PINCH_MS && now - p->last_ms < OPEN_QUIET_MS) {
+                p->follow = 1;
+                return;
+            }
+        } else if (change < PINCH_STEP) {
+            return;
         }
+        p->follow = 0;
+        g->scale.first = g->scale.base ? scaled_gap(span) : 100;
+        p->widest = span;
+        g->opening_parent = g->low_zoom = 0;
+        p->type = OPENING;
+        p->stepped = now;
+        p->span = span;
+        if (!magnify(system, p->center))
+            p->view = 0;
         return;
     }
     if (prior)
@@ -1262,6 +1471,10 @@ static void resolve_pair(uint32_t now) {
     if (type == ZOOM && span <= 44 && p->widest >= 200) {
         p->view = 0;
         post_key(KEY_ENTER);
+        return;
+    }
+    if (type == ZOOM && g->scale.base) {
+        ratio_move(p, span, now);
         return;
     }
     if (type == ZOOM && p->mode) {
@@ -1284,6 +1497,8 @@ static void finish_pair(uint32_t system, uint32_t now) {
     volatile struct gesture *g = &__smod_bss;
     volatile struct contacts *p = &g->pair;
     uint32_t view = p->pending;
+    if (p->type == ZOOM && now - g->opening_ms < FIRST_ADJUST_MS)
+        return;
     if (now - p->last_ms > MAX_AGE || now - p->started > 12000 ||
         now - p->decided > 1500 || !touch_enabled() || playback() != view || context(view) != p->type) {
         p->pending = 0;
@@ -1293,7 +1508,16 @@ static void finish_pair(uint32_t system, uint32_t now) {
         word(system + 0x4d8) || word(system + 0x4ec))
         return;
     p->pending = 0;
-    if (p->type == PHOTO && image_number(view, PHOTO) == p->photo) {
+    if (p->type == ZOOM) {
+        /* One completion of the opening spread, only on its own native
+         * frame. A late release, another contact or a wheel change wins. */
+        uint32_t reading = __atomic_load_n(&g->scale.reading, __ATOMIC_ACQUIRE);
+        uint32_t current = reading & 65535, goal = scaled_gap(p->span);
+        if (view == g->low_zoom && view == g->scale.view && now - p->decided <= FOLLOW_MS &&
+            current == g->scale.first && current < (reading >> 16) && goal > current &&
+            !__atomic_load_n(&g->scale.request, __ATOMIC_ACQUIRE))
+            send_scale(now, SCALE_IN, goal);
+    } else if (p->type == PHOTO && image_number(view, PHOTO) == p->photo) {
         post_key(KEY_DOWN);
     } else if (p->type == INDEX) {
         struct grid before = g->grid;
@@ -1322,7 +1546,7 @@ static void consume(struct sample s) {
         reset_contact();
     /* A quiet widget loop may not have seen the last catch-up deadline.
      * A later report must not revive work from before that pause. */
-    if (phase == RAW_MOVE && p->slots == BOTH && p->view && p->mode &&
+    if (phase == RAW_MOVE && p->slots == BOTH && p->view && (p->mode || g->scale.base) &&
         p->type == ZOOM && (p->follow || p->dirty) && s.ms - p->last_ms > FOLLOW_MS) {
         p->span = distance(p->pos[0], p->pos[1]);
         p->dirty = 0;
@@ -1336,6 +1560,8 @@ static void consume(struct sample s) {
     if (phase == RAW_DOWN) {
         p->dirty = 0;
         if (!p->slots && !slot) {
+            g->opening_parent = g->low_zoom = 0;
+            cancel_scale();
             p->slots = FIRST;
             p->pos[0] = s.xy;
             p->masked = masked;
@@ -1372,9 +1598,23 @@ static void consume(struct sample s) {
         p->pending = p->view = 0;
     }
     if (!phase) {
-        if (p->dirty && p->view && (p->type == PHOTO || p->type == INDEX))
-            resolve_pair(s.ms);
-        p->dirty = p->view = 0;
+        if (p->view && (p->type == INDEX || p->type == PHOTO) && (p->dirty || p->follow))
+            resolve_pair(s.ms, 1);
+        if (p->slots == BOTH && p->view && !p->steps && g->low_zoom &&
+            (p->type == OPENING || (p->type == ZOOM && p->view == g->low_zoom)) &&
+            g->scale.base == 100 && (!p->dirty || p->dirty == BOTH) &&
+            s.ms - g->opening_ms < FIRST_ADJUST_MS + FOLLOW_MS) {
+            /* A short spread can finish while the first frame is loading.
+             * Save only its final, complete pair. Never keep a key queue. */
+            uint32_t span = distance(p->pos[0], p->pos[1]);
+            if (span >= p->span + 8) {
+                p->type = ZOOM;
+                p->pending = g->low_zoom;
+                p->decided = s.ms;
+                p->span = span;
+            }
+        }
+        p->dirty = p->view = p->follow = 0;
         p->slots &= ~bit;
         if (masked && !p->blocked && !slot)
             observe(RELEASE, x, y, s.ms, 1);
@@ -1388,7 +1628,7 @@ static void consume(struct sample s) {
         if (p->stamp != stamp) {
             /* The next report on the same lane completes the previous
              * single-finger sample even if the settle time never elapses. */
-            if (p->mode && p->type == ZOOM)
+            if ((p->mode || g->scale.base) && p->type == ZOOM)
                 p->previous = p->dirty == bit ? distance(p->pos[0], p->pos[1]) + 1 : 0;
             p->dirty = 0;
         }
@@ -1511,6 +1751,16 @@ uint32_t gt_dispatch(uint32_t system, uint32_t message) {
     return result;
 }
 
+static void wake_ui(void) {
+    uint32_t manager = word(gt_obj + GT_EVENT_MANAGER);
+    if (pointer(manager) && word(manager + 4) == gt_obj + GT_WAKE) {
+        void (*wake)(void) = (void *)(gt_obj + GT_WAKE);
+        wake();
+    }
+}
+
+#include "sidebar.h"
+
 /* One physical worker publishes contact samples. Only the UI consumer
  * may inspect the view stack or act on a gesture. */
 void gt_capture(const uint32_t *record) {
@@ -1543,11 +1793,7 @@ void gt_capture(const uint32_t *record) {
      * secondary. Wake Sony's existing UI pipe even for that case. */
     if (pending && phase == RAW_MOVE)
         return;
-    uint32_t manager = word(gt_obj + GT_EVENT_MANAGER);
-    if (pointer(manager) && word(manager + 4) == gt_obj + GT_WAKE) {
-        void (*wake)(void) = (void *)(gt_obj + GT_WAKE);
-        wake();
-    }
+    wake_ui();
 }
 
 /* Consume on the widget thread. Return the actual queue depth read by the
@@ -1563,15 +1809,28 @@ uint32_t gt_tick(uint32_t system) {
          * Drop interrupted contacts and queued work on the widget thread even
          * if no new sample arrived. Otherwise a stale second contact can
          * block every swipe when playback resumes. */
-        if (!playback_flags(foreground_flags(word(gt_view + GT_PB_FLAGS)))) {
-            if (n != end || g->view || g->click_view || g->pair.slots || g->pair.blocked ||
-                g->pair.pending || g->drag.coast_view || g->drag.retry || g->drag.rail_view) {
+        uint32_t flags = foreground_flags(word(gt_view + GT_PB_FLAGS));
+        if (g->edge.view || g->edge.blocked ||
+            __atomic_load_n(&g->edge.produced, __ATOMIC_ACQUIRE) != g->edge.consumed ||
+            __atomic_load_n(&g->edge.cancelled, __ATOMIC_ACQUIRE)) {
+            if (g->wide_edge == 1 && flags == 0x10030u)
+                drain_edge(n != end);
+            else
+                clear_edge();
+        }
+        if (!playback_flags(flags)) {
+            if (g->opening_parent || g->scale.view || n != end || g->view || g->click_view ||
+                g->pair.slots || g->pair.blocked || g->pair.pending || g->drag.coast_view ||
+                g->drag.retry || g->drag.rail_view) {
                 reset_contact();
                 __atomic_store_n(&g->consumed, end, __ATOMIC_RELEASE);
                 __atomic_store_n(&g->overflow, 0, __ATOMIC_RELEASE);
             }
             return word(gt_obj + GT_QUEUE_DEPTH);
         }
+        uint32_t ticket = __atomic_load_n(&g->scale.request, __ATOMIC_ACQUIRE);
+        if (ticket && scale_expired(ticket, milliseconds()))
+            cancel_scale();
         if (n != end) {
             uint32_t now = milliseconds();
             if (__atomic_load_n(&g->overflow, __ATOMIC_ACQUIRE) || end - n > SAMPLES) {
@@ -1594,7 +1853,7 @@ uint32_t gt_tick(uint32_t system) {
             __atomic_load_n(&g->produced, __ATOMIC_ACQUIRE) == end) {
             uint32_t now = milliseconds();
             if (motion_pending(&g->pair))
-                resolve_pair(now);
+                resolve_pair(now, 0);
             if (g->pair.pending && !g->pair.slots)
                 finish_pair(system, now);
             if (g->drag.retry)
@@ -1610,10 +1869,11 @@ void gt_life(int on) {
     volatile struct gesture *g = &__smod_bss;
     __atomic_store_n(&g->enabled, 0, __ATOMIC_RELEASE);
     reset_contact();
+    clear_edge();
     uint32_t end = __atomic_load_n(&g->produced, __ATOMIC_ACQUIRE);
     __atomic_store_n(&g->consumed, end, __ATOMIC_RELEASE);
     __atomic_store_n(&g->overflow, 0, __ATOMIC_RELEASE);
-    /* This SD core predates TGT1. In addition to its three byte guards,
+    /* This SD core predates TGT1. In addition to the seven hook guards,
      * require both mapped ELF32 entry points and section table offsets.
      * No library base, fixed process address or version string is assumed. */
     if (on && (word(gt_obj + 24) != 0x10f510 || word(gt_obj + 32) != 0x14487d8 ||
