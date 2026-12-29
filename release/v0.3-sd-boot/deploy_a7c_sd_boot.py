@@ -160,7 +160,7 @@ BOOT_SHELL_ARTIFACTS: tuple[BootArtifactSpec, ...] = (
     ),
 )
 
-# Locked default ZH SD card payloads (11 files, 227,208 B total; 10 core .mod = 203,468 B <= 600 KiB limit)
+# Locked default ZH SD card payloads (11 files, 227,264 B total; 10 core .mod = 203,524 B <= 600 KiB limit)
 SD_CARD_ARTIFACTS: tuple[SdFileSpec, ...] = (
     SdFileSpec(
         rel_src="sd_card_files/mods/MenuTouchFull.mod",
@@ -219,8 +219,8 @@ SD_CARD_ARTIFACTS: tuple[SdFileSpec, ...] = (
     SdFileSpec(
         rel_src="sd_card_files/mods/GalleryTouch.mod",
         sd_rel_dest="mods/GalleryTouch.mod",
-        expected_bytes=19876,
-        expected_sha256="cdb337107f8050b05f4f28d2258cc4059fa3aa182e4983283ea68a96495d4a00",
+        expected_bytes=19932,
+        expected_sha256="f6a0c6af5e1f438ebb35e99a677839e78e4e368eb3795f5a0c1caab59f59f6fd",
     ),
     SdFileSpec(
         rel_src="sd_card_files/ZVC/a7c_extra_11.bin",
@@ -230,7 +230,7 @@ SD_CARD_ARTIFACTS: tuple[SdFileSpec, ...] = (
     ),
 )
 
-# Locked EN SD card payloads (11 files, 226,512 B total; 10 core .mod = 202,772 B <= 600 KiB limit)
+# Locked EN SD card payloads (11 files, 226,568 B total; 10 core .mod = 202,828 B <= 600 KiB limit)
 SD_CARD_ARTIFACTS_EN: tuple[SdFileSpec, ...] = (
     SdFileSpec(
         rel_src="sd_card_files/mods/MenuTouchFull.mod",
@@ -289,8 +289,8 @@ SD_CARD_ARTIFACTS_EN: tuple[SdFileSpec, ...] = (
     SdFileSpec(
         rel_src="sd_card_files/mods/GalleryTouch.mod",
         sd_rel_dest="mods/GalleryTouch.mod",
-        expected_bytes=19876,
-        expected_sha256="cdb337107f8050b05f4f28d2258cc4059fa3aa182e4983283ea68a96495d4a00",
+        expected_bytes=19932,
+        expected_sha256="f6a0c6af5e1f438ebb35e99a677839e78e4e368eb3795f5a0c1caab59f59f6fd",
     ),
     SdFileSpec(
         rel_src="sd_card_files/ZVC/a7c_extra_11.bin",

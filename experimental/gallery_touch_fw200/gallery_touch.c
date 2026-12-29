@@ -135,17 +135,21 @@ static inline int pointer(uint32_t addr) {
     return addr >= 0x10000u && addr < 0xc0000000u && !(addr & 3u);
 }
 
-/* getWBExistenceStatus and getMovieModeStatus can remain set during
- * still playback. Snapshot both on the widget thread so a mode change
- * invalidates the contact. The worker must use the same screen filter. */
+/* getWBExistenceStatus, getMovieModeStatus and getMrLoadFlag (MR 1/2/3) can
+ * remain set during playback. Snapshot all three on the widget thread so a
+ * dial or mode change invalidates the contact. At most one MR bit is valid. */
 #define GT_MOVIE_MODE_BIT 0x800u
-#define GT_CONTEXT_BITS (0x400u | GT_MOVIE_MODE_BIT)
+#define GT_MR_LOAD_BITS   0x07000000u
+#define GT_CONTEXT_BITS   (0x400u | GT_MOVIE_MODE_BIT | GT_MR_LOAD_BITS)
 
 static inline void begin_status(void) {
     __smod_bss.status_at_press = word(gt_view + GT_PB_FLAGS) & GT_CONTEXT_BITS;
 }
 
 static inline uint32_t foreground_flags(uint32_t status) {
+    uint32_t mr = status & GT_MR_LOAD_BITS;
+    if (mr & (mr - 1u))
+        return 0;
     return status & ~(0x20000u | GT_CONTEXT_BITS);
 }
 

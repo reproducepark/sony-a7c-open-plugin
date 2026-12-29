@@ -51,7 +51,7 @@
 | --- | --- | --- | --- |
 | 机身引导壳仅 `72.4 KiB`，一次安装后插卡开机 10–20 秒自动加载第 7 页 **`Mods`** | 零 `/usr` 写操作，热切换 `/mods/` 插件与 `/ZVC/` 滤镜；拔电池冷启干净切换 | 全部 10 个核心稳定插件与可选 `OpenGate32` 同步提供中/英文体验 | **翻转屏自动左置**、连续跟手拖拽、防误触 `drag-cancel`、**顶/背双波轮**与**回放真双指缩放** |
 
-### 10 个默认核心稳定插件（当前代码库，合计 `198.7 KiB` ZH / `198.0 KiB` EN）
+### 10 个默认核心稳定插件（当前代码库，合计 `198.8 KiB` ZH / `198.1 KiB` EN）
 
 | 插件文件 | 版本 · 菜单名 | 一句话核心功能 | 体积 |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@
 | **`FocusBracket.mod`** | `v2.5` · `对焦包围` | **机内对焦包围**（MIT）：`A→B` / `当前→远` 闭环 + 开环 `步进`、左下角大触控坞 + Touch AF 透传 | `34.9 KiB` |
 | **`ScreenCal.mod`** | `v2.3.1` · `屏幕校色` | **硬件背屏校色**：sRGB D65 预设 + `[RGB]` 8 轴拖拽、双波轮、关闭补刷（不影响直出 JPG/RAW） | `17.5 KiB` |
 | **`ShutterSound.mod`** | `v2.3` · `快门音效` | **自定义电子快门音**：3 档内置音色 + 不变调音量 + `/SOUNDS/*.bin` 热换 + 离线音效工坊 | `14.6 KiB` |
-| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md)** | **PR #25** · `Gallery Touch` | 双指按比例缩放，双击可单独关闭，9 张和 25 张影像索引均可逐页或逐行浏览。默认**关闭**。 | `19.4 KiB` |
+| **[`GalleryTouch.mod`](experimental/gallery_touch_fw200/README.md)** | **PR #25 + MR 1/2/3** · `Gallery Touch` | 双指按比例缩放，双击可单独关闭，9/25 索引逐页或逐行浏览，已修复 **MR 1/2/3** 档回放触控失效。默认**关闭**。 | `19.5 KiB` |
 | **`HistLevel.mod`** | **🆕 `v1.0`** · `直方图+水平仪` | **水平仪与直方图同显**（MIT）：拍照 `DISP=水平仪` 下右下角悬浮实时 64 柱亮度直方图 | `4.3 KiB` |
 | **`RecTally.mod`** | **🆕 `v1.0`** · `录制红框` | **FX3 风格录制红框**（MIT）：视频/S&Q/Direct REC 外沿红框强调，LCD/EVF 自适应，`AUTO_ON` | `2.4 KiB` |
 | **`RearLcd60fps.mod`** | `v2.2` · `背屏 60fps` | **待机背屏真 60fps**（MIT）：解锁 `59.94` (NTSC) / `50.00` (PAL) 流畅取景，即时生效、零 `Backup.bin` 写入 | `944 B` |
@@ -141,7 +141,7 @@
 
 ### 第一步：按你的情况直接下载（`v1.2.0`）
 
-> [已发布的 v1.2.0 压缩包](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/tag/v1.2.0)包含 Gallery Touch 初版（[#20](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20)）。已安装 SD 自启底座的用户只需[单独更新 GalleryTouch.mod](experimental/gallery_touch_fw200/README.md#installation-and-removal)，即可使用 [#25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25) 新增的按比例缩放和滑动翻页功能。
+> [已发布的 v1.2.0 压缩包](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/tag/v1.2.0)包含 Gallery Touch 初版（[#20](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20)）。已安装 SD 自启底座的用户只需[单独更新 GalleryTouch.mod](experimental/gallery_touch_fw200/README.md#installation-and-removal)，即可使用 [#25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25) 新增的按比例缩放、滑动翻页以及 **MR 1/2/3** 档回放触控修复。
 
 | 适用人群 | 推荐下载（直链） | 说明 |
 | --- | --- | --- |

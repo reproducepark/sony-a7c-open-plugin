@@ -829,7 +829,7 @@ class GalleryTouch(unittest.TestCase):
 
     def test_wb_variants_do_not_authorize_overlays_or_other_flags(self):
         m = self.active()
-        for bit in sorted(set(range(32)) - {4, 10, 16, 17}):
+        for bit in sorted(set(range(32)) - {4, 10, 16, 17, 24, 25, 26}):
             with self.subTest(extra_flag=hex(1 << bit)):
                 m.put(m.status, 0x30410 | (1 << bit))
                 m.swipe()
@@ -866,6 +866,156 @@ class GalleryTouch(unittest.TestCase):
             m.put(m.status, after | 0x20)
             m.raw(0, 338, 108)
             self.assertEqual((m.calls, m.keys, m.selections), ([], [], []))
+
+    def test_fw200_mr_dial_playback_and_pinch(self):
+        def emit(m, lane, phase, x, y=235, *, advance=50, stamp=None, mask=0):
+            m.clock = (m.clock + advance) & 0xFFFFFFFF
+            if stamp is None:
+                stamp = m.clock & 65535
+            xy = ((x & 65535) << 16) | (y & 65535)
+            m.put(RECORD, 0x06000001, xy, phase, (stamp << 16) | lane, 0x1A1, mask)
+            m.call(m.input, 0xABCD)
+            m.drain()
+
+        def pinch(m, x0_start, x1_start, x0_end, x1_end, y=235):
+            emit(m, 0, 1, x0_start, y)
+            emit(m, 1, 1, x1_start, y)
+            stamp = m.clock & 65535
+            emit(m, 0, 0x80000001, (x0_start + x0_end) // 2, y, stamp=stamp, advance=135)
+            emit(m, 1, 0x80000001, (x1_start + x1_end) // 2, y, stamp=stamp, advance=1)
+            stamp = m.clock & 65535
+            emit(m, 0, 0x80000001, x0_end, y, stamp=stamp, advance=135)
+            emit(m, 1, 0x80000001, x1_end, y, stamp=stamp, advance=1)
+
+        mr_bits = (0x01000000, 0x02000000, 0x04000000)
+        variants = (0, 0x20000, 0x400)
+        for mr, var in itertools.product(mr_bits, variants):
+            with self.subTest(mr=hex(mr), var=hex(var)):
+                status = mr | var | 0x10010
+                m = self.active()
+                m.uc.mem_write(m.bss + 14, b"\x01")  # Native pinch start
+                m.put(PHOTO + 0x198, 28, 32)
+                m.put(m.status, status)
+                m.swipe(-170, 0)
+                m.swipe(140, 0)
+                m.swipe(0, 165)
+                m.press_release(580, 218)
+                m.send(3, ms=495)
+                self.assertEqual(m.keys, [RIGHT, LEFT, DOWN, RIGHT])
+                pinch(m, 252, 387, 192, 447)
+                self.assertEqual(m.keys, [RIGHT, LEFT, DOWN, RIGHT, 0x150103B2])
+                emit(m, 1, 0, 447)
+                emit(m, 0, 0, 192)
+
+                for side, x, y in ((3, 338, 108), (5, 228, 85)):
+                    m = self.active()
+                    m.index(side)
+                    m.put(WIDGET + 0x850, 40)
+                    m.put(m.status, mr | var | 0x10030)
+                    m.tap(x, y)
+                    self.assertEqual(m.selections, [1])
+                    self.assertEqual(m.keys, [])
+                    m.raw(1, x, y)
+                    m.clock += 125
+                    m.raw(0x80000001, x, y + 106)
+                    m.raw(0, x, y + 106)
+                    self.assertEqual(m.keys, [UP])
+
+                m = self.active()
+                m.folder(MODES[0])
+                m.put(m.status, mr | var | 0x10090)
+                m.tap(52, 365)
+                self.assertEqual(m.moves, ["mode_down"] * 3)
+
+                m = self.active()
+                m.zoom()
+                m.uc.mem_write(m.bss + 14, b"\x01")  # Native pinch start
+                m.put(m.status, status)
+                m.press_release(576, 214)
+                self.assertEqual(m.keys, [RIGHT])
+                emit(m, 0, 1, 150)
+                emit(m, 1, 1, 489)
+                stamp = m.clock & 65535
+                emit(m, 0, 0x80000001, 185, stamp=stamp, advance=135)
+                emit(m, 1, 0x80000001, 454, stamp=stamp, advance=1)
+                emit(m, 1, 0, 454)
+                emit(m, 0, 0, 185)
+                self.assertEqual(m.keys, [RIGHT, ZOOM_OUT])
+
+                m = self.active()
+                m.put(m.status, status)
+                m.movie_dial()
+                m.swipe(-170, 0)
+                self.assertEqual(m.keys, [RIGHT])
+
+    def test_fw200_mr_dial_rejects_multi_bit_and_overlays(self):
+        def emit(m, lane, phase, x, y=235, *, advance=50, stamp=None, mask=0):
+            m.clock = (m.clock + advance) & 0xFFFFFFFF
+            if stamp is None:
+                stamp = m.clock & 65535
+            xy = ((x & 65535) << 16) | (y & 65535)
+            m.put(RECORD, 0x06000001, xy, phase, (stamp << 16) | lane, 0x1A1, mask)
+            m.call(m.input, 0xABCD)
+            m.drain()
+
+        for mr in (0x03000000, 0x05000000, 0x06000000, 0x07000000):
+            for base in (0x10010, 0x30010):
+                with self.subTest(mr=hex(mr), base=hex(base)):
+                    m = self.active()
+                    m.put(PHOTO + 0x198, 28, 32)
+                    m.put(m.status, mr | base)
+                    m.swipe()
+                    emit(m, 0, 1, 252)
+                    emit(m, 1, 1, 387)
+                    stamp = m.clock & 65535
+                    emit(m, 0, 0x80000001, 192, stamp=stamp, advance=135)
+                    emit(m, 1, 0x80000001, 447, stamp=stamp, advance=1)
+                    emit(m, 1, 0, 447)
+                    emit(m, 0, 0, 192)
+                    self.assertEqual((m.calls, m.keys, m.selections), ([], [], []))
+            with self.subTest(mr=hex(mr), index=True):
+                m = self.active()
+                m.index()
+                m.put(m.status, mr | 0x10030)
+                m.tap(338, 108)
+                self.assertEqual((m.calls, m.keys, m.selections), ([], [], []))
+
+        m = self.active()
+        for overlay in (0x2, 0x4000, 0x800000, 0x8000000):
+            with self.subTest(overlay=hex(overlay)):
+                m.put(m.status, 0x01010010 | overlay)
+                m.swipe()
+                self.assertEqual((m.calls, m.keys, m.selections), ([], [], []))
+        m.put(m.status, 0x01010010)
+        m.put(TABLE + 8, 0x28)
+        m.swipe()
+        m.put(TABLE + 8, R.BASE_FIRST_ID)
+        for off in (0, 2):
+            m.touch = off
+            m.swipe()
+        self.assertEqual((m.calls, m.keys, m.selections), ([], [], []))
+
+    def test_fw200_mr_dial_change_cancels_contact_and_deferred_click(self):
+        for before, after in ((0x01010010, 0x00010010),
+                              (0x01010010, 0x02010010),
+                              (0x00010010, 0x04010010)):
+            with self.subTest(before=hex(before), after=hex(after)):
+                m = self.active()
+                m.put(m.status, before)
+                m.send(PRESS)
+                m.send(MOVE, 214, 240)
+                m.put(m.status, after)
+                m.send(RELEASE, 214, 240)
+                m.put(m.status, before)
+                m.press_release(580, 215)
+                m.put(m.status, after)
+                m.send(3, ms=490)
+                m.index()
+                m.put(m.status, before | 0x20)
+                m.raw(1, 338, 108)
+                m.put(m.status, after | 0x20)
+                m.raw(0, 338, 108)
+                self.assertEqual((m.calls, m.keys, m.selections), ([], [], []))
 
     def test_cancel_on_excursion_or_intervening_input(self):
         m = self.active()

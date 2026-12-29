@@ -31,7 +31,7 @@ jobs:
           echo "ece9dd1d58488da03de7d7191b29a6c252a349f0f43d0412cb7ebf5114674e0b  experimental/open_gate_fw200/zh/OpenGate32.mod" | sha256sum -c -
           echo "0aabebf44edd8f039ca95a49df43d16df94758dd70c2f22247b1329bd8fe5fe4  experimental/open_gate_fw200/en/OpenGate32.mod" | sha256sum -c -
           echo "907e526c0c12eec9da272fca86107d06523558754073e22a2a95ef2ecf8ce369  experimental/remote_transfer_fw200/NativeT.mod" | sha256sum -c -
-          echo "cdb337107f8050b05f4f28d2258cc4059fa3aa182e4983283ea68a96495d4a00  experimental/gallery_touch_fw200/GalleryTouch.mod" | sha256sum -c -
+          echo "f6a0c6af5e1f438ebb35e99a677839e78e4e368eb3795f5a0c1caab59f59f6fd  experimental/gallery_touch_fw200/GalleryTouch.mod" | sha256sum -c -
           cmp -s experimental/gallery_touch_fw200/GalleryTouch.mod release/v0.3-sd-boot/sd_card_files/mods/GalleryTouch.mod
           cmp -s experimental/gallery_touch_fw200/GalleryTouch.mod release/v0.3-sd-boot/sd_card_files_en/mods/GalleryTouch.mod
           cmp -s DEPLOY_FOR_AGENT.md release/v0.3-sd-boot/DEPLOY_FOR_AGENT.md
@@ -170,16 +170,16 @@ jobs:
           | --- | --- | --- |
           | **`RecTally.mod`** | **🆕 `v1.0`** | **FX3 风格录制红框**（MIT、`AUTO_ON`、覆盖视频/S&Q/Direct REC、LCD/EVF 自适应、菜单/回放避让） |
           | **`HistLevel.mod`** | **🆕 `v1.0`** | **拍照水平仪+实时直方图同显**（MIT、`DISP=水平仪` 下右下角悬浮 64 柱亮度直方图、Touch AF 透传） |
-          | **`GalleryTouch.mod`** | **PR #25** | 双指按比例缩放、双击开关、9 张和 25 张索引逐页或逐行浏览（`@reproducepark`，默认 **OFF**） |
+          | **`GalleryTouch.mod`** | **PR #25 + MR 1/2/3** | 双指按比例缩放、双击开关、9/25 索引翻页、修复 MR 1/2/3 档回放触控失效（`@reproducepark`，默认 **OFF**） |
           | **`AspectCrop.mod`** | `v1.2` → **`v1.3`** | **极简暗玻璃 UI + 3 行画幅滚轮 + 三态主控 + 双波轮 + 断裁自动续裁 + 6 张连拍队列 + 提速**（兼容 `CardPick`） |
           | **`zvc_fl4.ko`（底座按需）** | `16,484 B` → **`17,240 B`** | **实时取景 3D-LUT 按需写入修复**：根治高对比/高强度滤镜下 EVF 中部跳动横线（**老用户按需更新**） |
 
           ## ✨ `{tag}` 更新要点
 
-          1. **自 `v1.2.0` 起预装的 3 个插件（共 10 个核心插件，合计 `198.7 KiB` ZH / `198.0 KiB` EN）**：
+          1. **自 `v1.2.0` 起预装的 3 个插件（共 10 个核心插件，合计 `198.8 KiB` ZH / `198.1 KiB` EN）**：
              - **`RecTally.mod` v1.0（`录制红框` / `Rec Frame`，MIT）**：对标 FX3 录制强调显示，视频档 / S&Q / 拍照直按红点录视频时自动在最外沿显示醒目红框，保留全部原厂参数、LCD/EVF 自适应、`AUTO_ON` 无感常驻。
              - **`HistLevel.mod` v1.0（`直方图+水平仪` / `Hist + Level`，MIT）**：拍照 `DISP = 水平仪` 时保留居中水平仪并在右下角悬浮原生 64 柱亮度直方图（~12.5 Hz 自适应防压扁），视频/菜单/回放与 5 大兄弟浮层自动退让。
-             - **`GalleryTouch.mod`**（`Gallery Touch`，[@reproducepark](https://github.com/reproducepark)，PR #20 / #25）默认关闭。可在 `Mods → Gallery Touch → Mod Status → ON` 开启。双指可按比例缩放或从最低倍率开始，关闭双击后仍可单指拖动放大的照片。9 张和 25 张索引默认上下滑动翻页，选择 `Index swipe → Rows` 可逐行移动。
+             - **`GalleryTouch.mod`**（`Gallery Touch`，[@reproducepark](https://github.com/reproducepark)，PR #20 / #25 + MR 1/2/3 修复）默认关闭。可在 `Mods → Gallery Touch → Mod Status → ON` 开启。双指可按比例缩放或从最低倍率开始，关闭双击后仍可单指拖动放大的照片；9/25 索引默认上下滑动翻页（`Index swipe → Rows` 恢复逐行移动）；已修复模式转盘位于 **MR 1/2/3** 档时回放触控失效问题。
           2. **`AspectCrop.mod` v1.3 全面重构与提速**：
              - 极简中性暗玻璃单页 UI + 3 行循环画幅滚轮 + `[ 关闭 ] [ 仅遮罩 ] [ 遮罩+裁 ]` 三态主控 + 顶/背双波轮与 EVF 方向键盲操（零光圈泄露）。
              - 修复回放打断后永久丢裁切（退出回放自动续裁）、新增 6 张连拍升序队列不漏图与坏图跳过；无损热循环与大块 I/O 优化（ARMv7 指令数 `-42%`、24MP 读卡轮次 `-73%`、写卡 `-50%`、空闲自动降频），输出路径维持 `SD:/CROP/<原文件名>`（100% 兼容 `CardPick`）。
@@ -205,7 +205,7 @@ jobs:
           | `FocusBracket.mod` | `v2.5` · `对焦包围` / `Focus Bracket` (`34.9/34.5 KiB`) | 闭环/开环双模式对焦包围、左下角 Dock + Touch AF 透传 + 左置 | 默认核心 |
           | **`RecTally.mod`** | **`v1.0`** · `录制红框` / `Rec Frame` (`2.4 KiB`) | FX3 风格录制强调红框（`AUTO_ON`、LCD/EVF 自适应、自动避让） | 默认核心（**新增**） |
           | **`HistLevel.mod`** | **`v1.0`** · `直方图+水平仪` / `Hist + Level` (`4.3 KiB`) | 拍照水平仪 + 右下角实时亮度直方图同显（LCD/EVF、Touch AF 透传） | 默认核心（**新增**） |
-          | **`GalleryTouch.mod`** | **PR #25** · `Gallery Touch` (`19.4 KiB`) | 回放触控、双指缩放、双击开关、索引翻页（默认 **OFF**） | 默认核心 |
+          | **`GalleryTouch.mod`** | **PR #25 + MR 1/2/3** · `Gallery Touch` (`19.5 KiB`) | 回放触控、双指缩放、双击开关、索引翻页、MR 1/2/3 档支持（默认 **OFF**） | 默认核心 |
           | `OpenGate32.mod` | MIT · `OpenGate 3:2` | 4K 24p NTSC 3:2 开放式取景 | [先读注意事项 → 页底下载](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/experimental/open_gate_fw200/README.md) |
           | `SoftSkinMenu.mod` | PR #5 · `Soft Skin Menu` | 解锁相机设置 1 `14/14` 柔肤菜单 | [先读注意事项 → 页底下载](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/experimental/soft_skin_menu_fw200/README.md) |
           | `NativeT.mod` | PR #12 · `Remote T (USB)` | 同 USB 会话遥控相机并读取 SD 卡文件 | [先读注意事项 → 页底下载](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/experimental/remote_transfer_fw200/README.md) |
@@ -222,10 +222,10 @@ jobs:
 
           > **Target Lock**: **Sony α7C Mark I (`ILCE-7C`) + Stock FW `Ver. 2.00` ONLY** · Zero firmware writes · Bypass via empty SD root `A7C_OFF` or remove via `--mode uninstall`.
 
-          1. **3 Plugins Added in `v1.2.0` (10 Core Mods Total, `198.0 KiB` EN / `198.7 KiB` ZH)**:
+          1. **3 Plugins Added in `v1.2.0` (10 Core Mods Total, `198.1 KiB` EN / `198.8 KiB` ZH)**:
              - **`RecTally.mod` v1.0 (`Rec Frame`, MIT)**: FX3-style vivid outer red border during active Movie / S&Q / Direct REC recording, preserving all shooting info, LCD/EVF adaptation, automatic Menu/Fn/Playback avoidance, and `AUTO_ON`.
              - **`HistLevel.mod` v1.0 (`Hist + Level`, MIT)**: Co-displays a live 64-bar luminance histogram in the bottom-right corner alongside Sony's electronic level (`DISP = Level`), with LCD/EVF layouts and full Touch AF pass-through.
-             - **`GalleryTouch.mod`** (`Gallery Touch`, by [@reproducepark](https://github.com/reproducepark), PR #20 / #25) starts **OFF**. Enable it under `Mods → Gallery Touch → Mod Status`. Pinch to zoom proportionally or start at the lowest magnification. One-finger panning still works with double tap off. Swipe vertically to change pages in either thumbnail index or choose `Index swipe → Rows`.
+             - **`GalleryTouch.mod`** (`Gallery Touch`, by [@reproducepark](https://github.com/reproducepark), PR #20 / #25 + MR 1/2/3 fix) starts **OFF**. Enable it under `Mods → Gallery Touch → Mod Status`. Pinch to zoom proportionally or start at the lowest magnification. One-finger panning still works with double tap off. Swipe vertically to change pages in either thumbnail index or choose `Index swipe → Rows`. Also fixes playback touch on **MR 1/2/3** mode-dial positions (`GT_PB_FLAGS` bits 24–26).
           2. **`AspectCrop.mod` v1.3 Redesign & Performance Boost**: Minimalist translucent dark-gray glass UI, 3-row wrapping ratio roller, unified `[ Off ] [ Mask ] [ +Crop ]` control, dual-dial/D-pad control, Playback-interrupt auto-resume, 6-shot burst queue, and faster lossless MCU cropping (`-42%` ARMv7 instructions, `-73%` 24MP reads, `-50%` SD writes; keeps `SD:/CROP/<original_name>`).
           3. **Optional Boot-Shell Fix (`zvc_fl4.ko` `17,240 B`, MIT)**: Eliminates EVF horizontal flickering lines under high-contrast/high-strength looks by switching Live-View 3D-LUT grid updates to one-shot writes. **Optional / on-demand** for existing `v1.0`/`v1.1.0` users — run `sd-boot-en.zip` `--mode install` once over USB only if you want the EVF fix; SD-only `update-only-en.zip` works without USB.
           4. **Notice-First Experimental Mods**: The standalone optional bundle has been retired so users always review mandatory rules before downloading. Visit each guide and download at the bottom: [`OpenGate32`](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/experimental/open_gate_fw200/README.md) · [`SoftSkinMenu`](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/experimental/soft_skin_menu_fw200/README.md) · [`NativeT`](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/main/experimental/remote_transfer_fw200/README.md).

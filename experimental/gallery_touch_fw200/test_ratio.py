@@ -3,7 +3,7 @@ import unittest
 
 import test_gestures as gestures
 from test_gallery_controls import ControlPayload
-from test_gallery_touch import ENTER, MOD, MOVE, PRESS, R, SYSTEM, WIDGET, ZOOM_IN, ZOOM_OUT, stock_tail
+from test_gallery_touch import ENTER, MOD, MOVE, PRESS, R, SYSTEM, UP, WIDGET, ZOOM_IN, ZOOM_OUT, stock_tail
 
 
 class Ratio(unittest.TestCase):
@@ -352,3 +352,88 @@ class Ratio(unittest.TestCase):
         m.clock += 251
         self.assertEqual(m.scale(1, 0, current=133, first=0)["current"], 133)
         self.assertEqual(m.scale(1, 0, current=146, first=0)["current"], 146)
+
+    def test_fw200_mr_dial_ratio_low_double_off_and_wide_edge(self):
+        for mr in (0x01000000, 0x02000000, 0x04000000):
+            for var in (0, 0x20000, 0x400):
+                flags = mr | var | 0x10010
+                with self.subTest(mr=hex(mr), var=hex(var), mode="ratio"):
+                    m = ControlPayload(self)
+                    m.preferences(native=2)
+                    m.put(m.status, flags)
+                    m.put(SYSTEM + 0x4B0, 1)
+                    self.start(m, 240, 400)
+                    self.move(m, 240)
+                    m.wait(36)
+                    m.zoom()
+                    m.zoom_request()
+                    self.assertEqual(m.scale()["current"], 150)
+                    self.move(m, 320)
+                    self.assertEqual(m.keys, [ZOOM_IN])
+                    self.assertEqual(m.scale(1, 0, current=161, first=0)["current"], 200)
+                    self.move(m, 240)
+                    self.assertEqual(m.keys, [ZOOM_IN, ZOOM_OUT])
+                    self.assertEqual(m.scale(2, 0, current=177, first=0)["current"], 150)
+
+                with self.subTest(mr=hex(mr), var=hex(var), mode="low"):
+                    m = ControlPayload(self)
+                    m.preferences(native=0)
+                    m.put(m.status, flags)
+                    m.put(SYSTEM + 0x4B0, 1)
+                    self.start(m, 240, 400)
+                    self.move(m, 240)
+                    m.wait(36)
+                    m.zoom()
+                    m.zoom_request()
+                    self.assertEqual(m.scale()["current"], 100)
+
+                with self.subTest(mr=hex(mr), var=hex(var), mode="double_off"):
+                    m = ControlPayload(self)
+                    m.preferences(native=2, double_off=1)
+                    m.put(m.status, flags)
+                    m.send(PRESS, 297, 234, m.clock)
+                    m.double(0x38)
+                    self.assertFalse(m.activated)
+                    m.zoom()
+                    m.send(PRESS, 297, 234, m.clock + 50)
+                    m.double(0x33)
+                    self.assertFalse(m.activated)
+
+            with self.subTest(mr=hex(mr), mode="wide_edge"):
+                m = ControlPayload(self)
+                m.preferences(wide=1)
+                m.index()
+                m.put(m.status, mr | 0x10030)
+                m.panel(28, 78, ms=50, stamp=10, phase=0)
+                m.panel(28, 78, ms=40, stamp=11, phase=0)
+                self.assertEqual(m.keys, [UP])
+
+        m = ControlPayload(self)
+        m.preferences(wide=1)
+        m.index()
+        m.put(m.status, 0x03010030)
+        m.panel(28, 78, ms=50, stamp=10, phase=0)
+        m.panel(28, 78, ms=40, stamp=11, phase=0)
+        self.assertEqual(m.keys, [])
+
+    def test_fw200_mr_dial_change_or_multibit_rejects_scale_ticket(self):
+        transitions = (
+            (0x01010010, 0x02010010),
+            (0x01010010, 0x00010010),
+            (0x00010010, 0x04010010),
+            (0x01010010, 0x03010010),
+            (0x01010010, 0x07010010),
+        )
+        for before, after in transitions:
+            with self.subTest(before=hex(before), after=hex(after)):
+                m = ControlPayload(self)
+                m.preferences(native=2)
+                m.put(m.status, before)
+                m.put(SYSTEM + 0x4B0, 1)
+                self.start(m, 240, 400)
+                self.move(m, 240)
+                m.wait(36)
+                m.zoom()
+                m.zoom_request()
+                m.put(m.status, after)
+                self.assertEqual(m.scale()["current"], 937)

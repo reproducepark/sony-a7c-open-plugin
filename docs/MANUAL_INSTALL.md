@@ -57,8 +57,8 @@
 1. 进入解压目录 `C:\a7c-sd-boot\`，双击运行 **`install_windows.bat`**。
 2. 首次运行时，脚本会自动在当前目录创建 `.venv` 虚拟环境，并联网安装 `requirements.txt` 里的 3 个最小 USB 依赖（如果主源较慢会自动切换清华镜像重试）。
 3. 安装完成后会出现交互数字菜单，输入 **`1`** 并按回车（离线 SHA-256 与依赖自检）：
-   - 看到 **`[a7c-sd-boot] Local manifest PASS: 6 boot files (74148 B) + 11 SD files (227208 B)`**（英文包为 `226512 B`）与 **`[PASS] Offline payload SHA-256 + Python USB transport check succeeded`** 即表示本地文件与依赖 100% 完整，按任意键返回菜单。
-   - 以上容量适用于包含新版 `GalleryTouch.mod`（#25，19,876 字节）的安装包。已发布的 `v1.2.0` 压缩包使用初版插件，SD 文件总量为中文版 `221,528 B`、英文版 `220,832 B`。请以所用安装包的校验结果为准。
+   - 看到 **`[a7c-sd-boot] Local manifest PASS: 6 boot files (74148 B) + 11 SD files (227264 B)`**（英文包为 `226568 B`）与 **`[PASS] Offline payload SHA-256 + Python USB transport check succeeded`** 即表示本地文件与依赖 100% 完整，按任意键返回菜单。
+   - 以上容量适用于包含新版 `GalleryTouch.mod`（#25 + MR 1/2/3 修复，19,932 字节）的安装包。已发布的 `v1.2.0` 压缩包使用初版插件，SD 文件总量为中文版 `221,528 B`、英文版 `220,832 B`。请以所用安装包的校验结果为准。
 
 ---
 

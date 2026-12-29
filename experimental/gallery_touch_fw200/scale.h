@@ -2,12 +2,18 @@
  * Exchange only scalars. Never retain a pointer to a renderer stack frame. */
 enum { OPEN_SCALE = 0, SCALE_IN = 1, SCALE_OUT = 2, SCALE_MAX = 4095 };
 
+static inline uint32_t context_code(uint32_t status) {
+    uint32_t mr = (status >> 24) & 7u;
+    uint32_t mr2 = mr == 4u ? 3u : mr;
+    return ((status >> 10) & 3u) | (mr2 << 2);
+}
+
 static void request_scale(uint32_t when, unsigned direction, unsigned percent) {
     volatile struct scale_control *z = &__smod_bss.scale;
-    /* Low 12 bits hold percent, followed by direction and the two
-     * context bits. Include time in the ticket for compare/exchange. */
-    uint32_t context_bits = __smod_bss.status_at_press >> 10;
-    uint32_t ticket = (when << 16) | (context_bits << 14) | (direction << 12) | percent;
+    /* Low 12 bits hold percent, followed by direction (2 bits), WB/Movie/MR
+     * context (4 bits) and 14 bits of time for compare/exchange. */
+    uint32_t ctx = context_code(__smod_bss.status_at_press);
+    uint32_t ticket = (when << 18) | (ctx << 14) | (direction << 12) | percent;
     __atomic_store_n(&z->sent_ms, when, __ATOMIC_RELAXED);
     __atomic_store_n(&z->request, ticket, __ATOMIC_RELEASE);
 }
@@ -15,7 +21,7 @@ static void request_scale(uint32_t when, unsigned direction, unsigned percent) {
 static int scale_expired(uint32_t ticket, uint32_t now) {
     uint32_t sent = __atomic_load_n(&__smod_bss.scale.sent_ms, __ATOMIC_RELAXED);
     uint32_t timeout = ticket & 0x3000u ? MAX_AGE : OPEN_MAX_MS;
-    return (ticket >> 16) != (uint16_t)sent || now - sent > timeout;
+    return (ticket >> 18) != (sent & 0x3fffu) || now - sent > timeout;
 }
 
 static int send_scale(uint32_t now, unsigned direction, uint32_t goal) {
@@ -67,7 +73,7 @@ void gt_apply_scale(struct zoom_scale *a, unsigned movement, unsigned shift) {
         a->current <= SCALE_MAX && a->steps && a->steps <= 48 && a->index <= a->steps) {
         uint32_t target = ticket & SCALE_MAX;
         if (match && target >= 100 &&
-            ((ticket >> 4) & GT_CONTEXT_BITS) == (status & GT_CONTEXT_BITS) &&
+            ((ticket >> 14) & 0xfu) == context_code(status) &&
             (!opening || (a->current == a->first && a->initial == a->current)) &&
             !scale_expired(ticket, milliseconds()) &&
             __atomic_load_n(&z->request, __ATOMIC_ACQUIRE) == ticket) {

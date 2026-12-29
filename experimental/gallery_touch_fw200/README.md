@@ -3,11 +3,12 @@
 > **Core plugin since v1.2.0.** The [published v1.2.0 bundles](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/tag/v1.2.0)
 > contain the original [#20](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20) build.
 > The [#25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25) update
-> (19,876 bytes) ships in both language editions of `sd-boot`, `all-mods`
+> plus the ILCE-7C FW 2.00 **MR 1/2/3** mode-dial playback fix (19,932 bytes)
+> ships in both language editions of `sd-boot`, `all-mods`
 > and `update-only` built from this tree. Gallery Touch starts **OFF**.
 >
 > **自 v1.2.0 起预装的核心插件。** 已发布的 v1.2.0 压缩包包含 #20 初版。
-> 从当前代码库构建的中英文完整包、全量插件包和增量包均包含 #25 更新版（19,876 字节）。
+> 从当前代码库构建的中英文完整包、全量插件包和增量包均包含 #25 更新版及 **MR 1/2/3** 档回放触控修复（19,932 字节）。
 > 两版默认均为**关闭**，可在 `Mods → Gallery Touch → Mod Status` 中开启。
 
 [GalleryTouch.mod](GalleryTouch.mod) adds touch controls for photo playback
@@ -209,11 +210,12 @@ worked on an original ILCE-7C running FW 2.00. The per-gesture comparisons
 below used simulated input. Touch coverage at the bezel and the speed of
 screen updates can vary on the camera.
 
-**Reproducible build.** The 19,876-byte `GalleryTouch.mod` passed all
-180 packed ARM tests both with and without the FW 2.00 libraries. A clean
-build using those libraries reproduced the file byte for byte. Its SHA-256
-before installation is
-`cdb337107f8050b05f4f28d2258cc4059fa3aa182e4983283ea68a96495d4a00`.
+**Reproducible build.** The 19,932-byte `GalleryTouch.mod` passed all
+185 packed ARM tests both with and without the FW 2.00 libraries (including
+the **MR 1/2/3** mode-dial playback fix for `GT_PB_FLAGS` bits 24–26, with
+4-bit context encoding in `scale.h`). A clean build using those libraries
+reproduced the file byte for byte. Its SHA-256 before installation is
+`f6a0c6af5e1f438ebb35e99a677839e78e4e368eb3795f5a0c1caab59f59f6fd`.
 
 **FW 2.00 playback in QEMU.** The emulator ran the original playback
 software and English v1.0 SD loader with synthetic photos.
