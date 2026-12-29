@@ -1,15 +1,13 @@
-# Gallery Touch for α7C FW 2.00
+# Gallery Touch v1.1 for α7C FW 2.00
 
-> **Core plugin since v1.2.0.** The [published v1.2.0 bundles](https://github.com/waisiwei17/sony-a7c-open-plugin/releases/tag/v1.2.0)
-> contain the original [#20](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20) build.
-> The [#25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25) update
-> plus the ILCE-7C FW 2.00 **MR 1/2/3** mode-dial playback fix (19,932 bytes)
-> ships in both language editions of `sd-boot`, `all-mods`
-> and `update-only` built from this tree. Gallery Touch starts **OFF**.
+> **Core plugin `v1.1` in `v1.2.0`.** This updated build ([PR #25](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/25)
+> plus the ILCE-7C FW 2.00 **MR 1/2/3** mode-dial playback fix, 19,932 bytes)
+> ships in both language editions of the `v1.2.0` `sd-boot`, `all-mods`, and
+> `update-only` bundles. Gallery Touch starts **OFF**.
 >
-> **自 v1.2.0 起预装的核心插件。** 已发布的 v1.2.0 压缩包包含 #20 初版。
-> 从当前代码库构建的中英文完整包、全量插件包和增量包均包含 #25 更新版及 **MR 1/2/3** 档回放触控修复（19,932 字节）。
-> 两版默认均为**关闭**，可在 `Mods → Gallery Touch → Mod Status` 中开启。
+> **`v1.2.0` 核心预装 `v1.1`。** 本版本（PR #25 + **MR 1/2/3** 档回放触控修复，19,932 字节）
+> 已直接随 `v1.2.0` 中英文完整包、全量插件包和增量包分发；
+> 默认均为**关闭**，可在 `Mods → Gallery Touch → Mod Status` 中开启。
 
 [GalleryTouch.mod](GalleryTouch.mod) adds touch controls for photo playback
 on the **original Sony α7C (ILCE-7C) running firmware 2.00**. It works

@@ -1,7 +1,7 @@
 # AI Agent Zero-Mistake Deploy & Upgrade Guide — Sony α7C (ILCE-7C FW 2.00) `v1.2.0`
 
 > **Official Repository**: **[https://github.com/waisiwei17/sony-a7c-open-plugin](https://github.com/waisiwei17/sony-a7c-open-plugin)**
-> **Release Contents (`v1.2.0`)**: 6-file SD-Boot Shell (`74,148 B`, incl. `zvc_fl4.ko` `17,240 B` fixing EVF horizontal lines under high-contrast looks) + **10 core stable `.mod` plugins** (bilingual ZH & EN editions): `MenuTouchFull` v3.5.4, `LookPicker` v2.4.0, **`AspectCrop` v1.3**, `ShutterSound` v2.3, `ScreenCal` v2.3.1, `RearLcd60fps` v2.2, `FocusBracket` v2.5, **`RecTally` v1.0** (MIT), **`HistLevel` v1.0** (MIT), and **`GalleryTouch`** (PR #20 by `@reproducepark`, starts OFF).
+> **Release Contents (`v1.2.0`)**: 6-file SD-Boot Shell (`74,148 B`, incl. `zvc_fl4.ko` `17,240 B` fixing EVF horizontal lines under high-contrast looks) + **10 core stable `.mod` plugins** (bilingual ZH & EN editions): `MenuTouchFull` v3.5.4, `LookPicker` v2.4.0, **`AspectCrop` v1.3**, `ShutterSound` v2.3, `ScreenCal` v2.3.1, `RearLcd60fps` v2.2, `FocusBracket` v2.5, **`RecTally` v1.0** (MIT), **`HistLevel` v1.0** (MIT), and **`GalleryTouch` v1.1** (PR #20 / #25 + MR 1/2/3 fix by `@reproducepark`, starts OFF).
 > *(Experimental mods `OpenGate32.mod`, `SoftSkinMenu.mod`, and `NativeT.mod` are not bundled in ZIPs — read their `experimental/*/README.md` notice guide first and download from the bottom of each page.)*
 > **Auditable Safety**: `deploy_a7c_sd_boot.py` and `vendor_usb/` are 100% open-source plaintext with double `/version.txt` firmware lock, third-party persistent hook conflict guard, and `MANIFEST.sha256` verification. **Never touches `/usr`, `/system`, or any stock firmware partition**, and can be completely removed anytime via `--mode uninstall`.
 
@@ -126,7 +126,7 @@ Wait for `[PASS] install complete.` before asking the user to unplug USB.
 1. Unplug USB → power `OFF` → **pull the battery for `>= 30s`**.
 2. Confirm the prepared SD card is inserted and Bluetooth stays ON, then reinsert the battery and power ON.
 3. **Wait 10–20 seconds**, press `MENU`, and check the 7th **`Mods`** tab (10 core plugins):
-   - **`Menu Touch Full`** v3.5.4 · **`Look Picker`** v2.4.0 · **`Aspect Crop`** v1.3 · **`Shutter Sound`** v2.3 · **`Screen Cal`** v2.3.1 · **`Rear LCD 60fps`** v2.2 · **`Focus Bracket`** v2.5 · **`Rec Frame`** v1.0 (`AUTO_ON`) · **`Hist + Level`** v1.0 · **`Gallery Touch`** (starts **OFF**).
+   - **`Menu Touch Full`** v3.5.4 · **`Look Picker`** v2.4.0 · **`Aspect Crop`** v1.3 · **`Shutter Sound`** v2.3 · **`Screen Cal`** v2.3.1 · **`Rear LCD 60fps`** v2.2 · **`Focus Bracket`** v2.5 · **`Rec Frame`** v1.0 (`AUTO_ON`) · **`Hist + Level`** v1.0 · **`Gallery Touch`** v1.1 (starts **OFF**).
 4. **Switching between plugin card and plain stock card**: Pull and reinsert the battery once for a 100% clean switch.
 
 ---
