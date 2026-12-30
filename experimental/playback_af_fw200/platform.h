@@ -36,6 +36,7 @@ extern Playback __smod_bss __attribute__((visibility("hidden")));
 _Static_assert(sizeof(Playback) <= PA_BSS, "Playback AF exceeds its memory budget");
 _Static_assert(2 * PA_LIMIT <= 4096, "pipe transfer must be atomic");
 
+int pa_pin_cpu0(void);
 int pa_begin(PaBus *bus);
 void pa_end(PaBus *bus);
 int pa_copy(PaBus *bus, void *dest, unsigned addr, unsigned bytes);

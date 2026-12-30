@@ -4,7 +4,12 @@
  * set during normal playback. Use the playback state and view stack. */
 static uint32_t photo_flags(void) {
     uint32_t flags = WORD(pa_view + PA_PB_FLAGS);
-    if ((flags & ~(0x20000u | 0x400u | PA_MOVIE_MODE_BIT)) != 0x10010u ||
+    /* MR 1/2/3 and nonzero exposure compensation persist into playback.
+     * At most one MR slot can be active. Keep the full snapshot for rechecks. */
+    uint32_t mr = flags & PA_MR_LOAD_BITS;
+    const uint32_t context = 0x20000u | 0x400u | PA_MOVIE_MODE_BIT |
+                             PA_EV_DIAL_BIT | PA_MR_LOAD_BITS;
+    if ((mr & (mr - 1u)) || (flags & ~context) != 0x10010u ||
         BYTE(pa_view + PA_MOVIE_FLAG))
         return 0;
     return flags;

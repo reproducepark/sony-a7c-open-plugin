@@ -109,10 +109,11 @@ class Runtime(Arm):
             self.assertEqual(a, 11)
             result = int(self.fault == "close")
         elif name == "create":
-            self.assertEqual((b, d), (0, BSS))
+            self.assertEqual((b, c, d), (0, BASE + SYMS["pa_worker"], BSS))
             uc.mem_write(a, words(77))
-            self.worker = c
             result = int(self.fault == "create")
+        elif name == "delay":
+            uc.mem_write(BSS + 4, words(0))  # request OFF after the first poll
         elif name == "join":
             self.assertEqual((a, b), (77, 0))
         uc.reg_write(arm.UC_ARM_REG_R0, result & 0xffffffff)
@@ -122,7 +123,13 @@ class Runtime(Arm):
         n = uc.reg_read(arm.UC_ARM_REG_R7)
         a, b, c, _ = self.args()
         result = 0
-        if n == 359:
+        if n == 241:  # sched_setaffinity for the calling thread only
+            self.assertEqual((a, b), (0, 4))
+            self.assertEqual(uc.mem_read(c, b), words(1))
+            self.events.append("affinity")
+            if self.fault == "affinity":
+                result = -22
+        elif n == 359:
             self.assertTrue(self.fds.isdisjoint((7, 8)))
             self.assertEqual(b, 0x80800)
             if self.fault == "pipe":
@@ -262,6 +269,30 @@ class Runtime(Arm):
             self.cpu.mem_write(VIEW + 0xd2ea28, words(0x20000))  # live view
             self.ticks(1)
             self.points()
+
+    def test_mr_and_nonzero_ev_keep_marker_in_still_playback(self):
+        for mr in (0, 0x01000000, 0x02000000, 0x04000000):
+            # Include the nonzero EV + WB + focus distance snapshot from #27.
+            for flags in (0x10010, 0x18010, 0x38410):
+                with self.subTest(mr=hex(mr), flags=hex(flags)):
+                    self.cpu.mem_write(VIEW + 0xd2ea28, words(flags | mr))
+                    self.ticks()
+                    self.points((138, 104, 0x1f5f))
+        self.assertEqual(self.events.count("read"), 1)
+        self.movie_dial()
+        self.cpu.mem_write(VIEW + 0xd2ea28, words(0x02000000 | 0x8000 | 0x30c10))
+        self.ticks()
+        self.points((138, 104, 0x1f5f))
+
+    def test_multiple_mr_bits_and_unknown_flags_still_hide_marker(self):
+        self.ticks()
+        self.points((138, 104, 0x1f5f))
+        for extra in (0x03000000, 0x05000000, 0x06000000, 0x07000000, 0x08000000, 0x20):
+            with self.subTest(extra=hex(extra)):
+                self.cpu.mem_write(VIEW + 0xd2ea28, words(0x18010 | extra))
+                self.ticks()
+                self.points()
+        self.assertEqual(self.events.count("read"), 1)
 
     def movie_dial(self):
         # Suspended recording view below a still, as observed in Gallery Touch #20.
@@ -532,6 +563,26 @@ class Runtime(Arm):
         self.ticks(3)
         self.points((138,104,0x1f5f))
         self.assertGreaterEqual(self.replacements, 3)
+
+    def test_worker_pins_cpu0_before_polling_and_sleeping(self):
+        self.cpu.mem_write(BSS + 4, words(1))
+        self.call("pa_worker", BSS)
+        self.assertEqual(self.events[0], "affinity")
+        self.assertEqual(self.events.count("affinity"), 1)
+        self.assertIn("query", self.events)
+        self.assertEqual(self.events[-1], "delay")
+        self.assertFalse(self.fds)
+
+    def test_affinity_failure_skips_poll_and_sleep_but_allows_join(self):
+        self.cpu.mem_write(BSS + 4, words(1, 77))  # running, worker handle
+        self.assertTrue(self.call("pa_begin", BSS + 12))
+        self.fault = "affinity"
+        self.call("pa_worker", BSS)
+        self.assertEqual(self.events, ["affinity"])
+        self.assertFalse(self.fds)
+        self.call("pa_life", 0)
+        self.call("pa_life", 0)
+        self.assertEqual(self.events, ["affinity", "join"])
 
     def test_incompatible_body_closes_pipe_without_starting(self):
         self.call("pa_life", 1)

@@ -16,6 +16,8 @@
 #define PA_PB_FLAGS            0x0d2ea28
 #define PA_MOVIE_FLAG          0x0d2e9d0
 #define PA_MOVIE_MODE_BIT      0x800u
+#define PA_EV_DIAL_BIT         0x8000u
+#define PA_MR_LOAD_BITS        0x07000000u
 #define PA_MOVIE_REC_VT        0x0b0a548
 #define PA_MOVIE_REC_PB        0x019dfe5
 #define PA_MOVIE_REC_SECONDARY 0x0b0a6fc

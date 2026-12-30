@@ -3,14 +3,15 @@
 `PlaybackAF.mod` draws four corners around the focus position
 recorded in an original JPG or ARW. It runs on the built-in LCD during
 single-photo playback on **ILCE-7C firmware 2.00** (`39119_05.2021111501`)
-with the [v1.1.0 SD loader](https://github.com/waisiwei17/sony-a7c-open-plugin/blob/v1.1.0/README_EN.md).
+with the [v1.1.0+ SD loader](../../README_EN.md#quick-start).
 It starts **OFF**. The camera buttons are sufficient. You can build and use
 Playback AF without [Gallery Touch (PR #20)](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20).
 See [credits and redistribution](#credits-and-redistribution) before sharing the file.
 
-**R3 was tested on an original ILCE-7C running FW 2.00.** With **Follow
-Camera** enabled, the marker stayed on the subject as the camera turned.
-Playback stayed responsive throughout the [camera checks](#r3-camera-results).
+**R4** keeps the marker visible in MR 1/2/3 and with the exposure
+compensation dial away from zero. It also pins the worker to CPU 0 to
+reduce the risk of a freeze when switching OFF. R4 has been tested
+offline only. The [camera results](#r3-camera-results) apply to R3.
 Read the setup notes and limitations before downloading the module at the
 bottom of this page.
 
@@ -92,12 +93,14 @@ while turned and opening MENU after returning to landscape both worked.
 
 ## 中文速查
 
-仅限初代 α7C（ILCE-7C）固件 **2.00**，需已安装 v1.1.0 SD 加载器。
+仅限初代 α7C（ILCE-7C）固件 **2.00**，需已安装 [v1.1.0 或更高版本的 SD 加载器](../../README.md#quick-start)。
 备份卡内文件，断开 USB，关机并等读写灯熄灭，取下电池至少 30 秒。
 请先阅读注意事项，再从本页底部下载。用读卡器将 `PlaybackAF.mod` 放入 `SD:/mods/`，保留原有文件。
 安全弹出后插卡、装回电池并开机。插件默认关闭，编译和使用均不依赖
 [Gallery Touch（PR #20）](https://github.com/waisiwei17/sony-a7c-open-plugin/pull/20)。
 
+R4 修复了 MR 1/2/3 档或曝光补偿拨盘不在零位时对焦框消失的问题。
+后台线程仅在 CPU 0 上运行，以降低关闭插件时卡死的风险。R4 仅完成离线测试。
 贡献者已在初代 α7C（固件 2.00）上完成 R3 真机测试。转动机身时对焦框始终跟随原来的主体，
 竖握切换照片、回正后打开 MENU 均正常，测试期间未出现卡死。
 升级时请将旧版备份到电脑，再替换同名文件。用两张对焦位置不同的照片，分别在
@@ -141,8 +144,9 @@ Mods 再按 MENU 退出。模拟器中直接按 MENU 退出后切到 S 档，首
   The display can change between checks. EVF, HDMI, edited images, other
   firmware versions and other camera models are unverified.
 - The SMOD v2 module registers no loader hooks. [Activation](runtime.c)
-  checks three library headers and twelve API fingerprints. A mismatch
-  leaves the worker inactive even if the menu shows ON.
+  checks three library headers and twelve API fingerprints. If a check
+  fails or the worker cannot run on CPU 0, the marker stays hidden even
+  if the menu shows ON.
 
 ## Verification
 
@@ -164,6 +168,17 @@ checks.
 
 ### Offline checks
 
+- R4 adopts the Gallery Touch checks for
+  [MR 1/2/3](https://github.com/waisiwei17/sony-a7c-open-plugin/commit/7f420d4ed0245655814513d8cfe518f4dcc5dfc3)
+  and [nonzero EV](https://github.com/waisiwei17/sony-a7c-open-plugin/commit/e5b4844a3a836bab29901b1e1c1f0758c4b44d85).
+  The ARM tests cover each MR slot with and without exposure compensation,
+  reject multiple MR bits and verify that a failed CPU affinity request
+  skips polling and sleep while still allowing OFF to join the worker.
+- In the FW 2.00 emulator, R3 lost the marker in MR 1 and with the EV dial
+  one step above zero. R4 kept it visible in MR 1, 2 and 3 and followed
+  two photos with the EV dial one step above and below zero. Four ON/OFF
+  cycles each restored the original LCD pixels. The 32 photos on the
+  virtual card were unchanged.
 - A separate, emulator-only input fixture supplied four body orientations
   to Sony's input service on FW 2.00. The original single-photo view reported
   quarter-turns 0 → 3 → 2 → 1 → 0. R2 stayed at the top left. R3 moved
@@ -191,16 +206,16 @@ checks.
   [raw.pixls.us](https://raw.pixls.us/) ARW samples 4144 and 4145.
   The included tests generate synthetic metadata locally.
 
-| File | SHA-256 before use |
+| R4 file | SHA-256 before use |
 | --- | --- |
-| `PlaybackAF.mod` | `69cd22186f3782c3baa44388a1f87dffa8b260577f087a6f83c7cbc34155cdf5` |
-| `PlaybackAF-ILCE7C-FW200-R3.zip` | `5459ace3acc7da6beb730226c425401362b754e785fb9a9590442831236fc50b` |
-| `PlaybackAF-ILCE7C-FW200-R3-with-notices.zip` | `71a3ecfe52e5e37599af9673ef32b0096ef6e271cadde5bd4d5906ffd4be68f6` |
+| `PlaybackAF.mod` | `f69f6fe9e40131ab6e81161fc150f52a16191b083eca80cff3320f3267784bf5` |
+| `PlaybackAF-ILCE7C-FW200-R4.zip` | `b2945c948f79e8f010b450521a44b275ab47e6d70e58cc20f425516053fac6d1` |
+| `PlaybackAF-ILCE7C-FW200-R4-with-notices.zip` | `1d68d7b71164cf7841838fe0f2b23c5a1b58661619416e7541aa4909f8dd513d` |
 
 ## Test and rebuild
 
 From this directory, use Python 3.12 with Unicorn 2.1.4 for the packaged
-ARM tests. With no firmware files, 30 tests run and the library fingerprint
+ARM tests. With no firmware files, 34 tests run and the library fingerprint
 test is skipped. The second command uses Clang with ASan and UBSan to
 check 32,320 combinations of image size, orientation, location and zone.
 
@@ -224,7 +239,7 @@ python3 release.py build/staged
 ```
 
 The build compares the module and [test manifest](tests/manifest.json)
-with the checked-in copies before running all 31 tests. The last command
+with the checked-in copies before running all 35 tests. The last command
 recreates the single-entry trial ZIP for local comparison with the hashes above.
 
 ## Credits and redistribution
@@ -259,7 +274,7 @@ For noncommercial redistribution, use the following command after the build.
 python3 release.py build/staged --with-notices
 ```
 
-Share `PlaybackAF-ILCE7C-FW200-R3-with-notices.zip` intact. It includes the
+Share `PlaybackAF-ILCE7C-FW200-R4-with-notices.zip` intact. It includes the
 same module, the project's [PolyForm Noncommercial 1.0.0 license](../../LICENSE),
 [NOTICE](../../NOTICE), [third-party credits](../../THIRD_PARTY_NOTICES.md)
 and a package-specific `MANIFEST.sha256`. Only the module goes on the SD card.
@@ -275,4 +290,4 @@ Required Notice: Source repository https://github.com/waisiwei17/sony-a7c-open-p
 Back up the card first. Use only on the original ILCE-7C with FW 2.00.
 The module starts OFF.
 
-[**下载 / Download `PlaybackAF.mod`**](PlaybackAF.mod?raw=true) · R3 · 6,948 B
+[**下载 / Download `PlaybackAF.mod`**](PlaybackAF.mod?raw=true) · R4 · 7,004 B

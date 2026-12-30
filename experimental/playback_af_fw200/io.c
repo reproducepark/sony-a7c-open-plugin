@@ -6,7 +6,7 @@
  * the worker dereferencing a stale pointer. Never retry a partial transfer
  * with unconsumed bytes left in the pipe. */
 enum { READ = 3, WRITE = 4, OPEN = 5, CLOSE = 6, READV = 145, WRITEV = 146,
-       PIPE2 = 359, NONBLOCK = 04000, CLOEXEC = 02000000 };
+       SCHED_SETAFFINITY = 241, PIPE2 = 359, NONBLOCK = 04000, CLOEXEC = 02000000 };
 static int call(int nr, int a, uintptr_t b, int c) {
     register int r0 __asm__("r0") = a;
     register uintptr_t r1 __asm__("r1") = b;
@@ -14,6 +14,11 @@ static int call(int nr, int a, uintptr_t b, int c) {
     register int r7 __asm__("r7") = nr;
     __asm__ volatile("svc 0" : "+r"(r0) : "r"(r1), "r"(r2), "r"(r7) : "cc", "memory");
     return r0;
+}
+
+int pa_pin_cpu0(void) {
+    unsigned long mask = 1;
+    return call(SCHED_SETAFFINITY, 0, sizeof(mask), (int)&mask) == 0;
 }
 
 int pa_begin(PaBus *bus) {

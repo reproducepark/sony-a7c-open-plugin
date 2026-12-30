@@ -36,8 +36,14 @@ static void delay(unsigned ms) {
     SONY(pa_obj, 0x10f350, int, unsigned)(ms * 1000);
 }
 
-static void *worker(void *arg) {
+static void *pa_worker(void *arg) {
     Playback *s = arg;
+    /* A sleep on CPU 2/3 can stall OFF's join on FW 2.00. Pin only this
+     * thread. On failure leave it joinable for pa_life(0) without sleeping. */
+    if (!pa_pin_cpu0()) {
+        pa_end(&s->bus);
+        return NULL;
+    }
     while (GET(&s->running)) {
         pa_tick(s);
         delay(s->current[0] || s->shown ? 85 : 180);
@@ -69,7 +75,7 @@ void pa_life(int on) {
     }
     PUT(&s->running, 1);
     int rc = SONY(pa_obj, 0x10be54, int, void *, void *, void *(*)(void *), void *)(
-        &s->worker, NULL, worker, s);
+        &s->worker, NULL, pa_worker, s);
     if (rc) {
         PUT(&s->running, 0);
         pa_end(&s->bus);
